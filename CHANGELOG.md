@@ -1,0 +1,47 @@
+# Changelog
+
+## 1.1.0-rc1 — 2026-09-12
+
+- Introduced the calmer Prepare → Run → Explore workspace with compatible logical
+  aliases, lazy presentation views, and visible phase/context controls.
+- Added Overview New/Open behavior, full unapplied Essential/Advanced configuration
+  drafts, exact CLI field-path hints, search, Apply, and dataset-bound Review readiness.
+- Kept execution authoritative: Run validates through the CLI, displays bounded
+  stage/progress/log state, and supports cooperative cancellation at CLI checkpoints.
+- Added compact percentage-labelled Run gauge ticks and preserved partial progress for
+  cancelled active attempts; opened cancelled results now show neutral progress.
+- Documented the GUI-only source-install path, external backend requirement, and known
+  non-finite saved-manifest configuration replay limitation.
+- This is release preparation only: final full-suite, native/visual, package, and
+  independent-review gates remain pending.
+
+## 1.0.0 release-candidate verification — 2026-09-12
+
+- Invalidated stale saved previews when dataset/configuration/dependency changes.
+- Corrected dependency guidance to describe the CLI's explicit fail-closed AI policy.
+- Bound generated publication figures to their original run manifest; prevented
+  cross-run provenance sidecars and invalidated obsolete GUI export actions.
+- Cleared previously rendered clustering, phasor and comparison content when runs change.
+- Added compact-window Results overflow handling and visible-layout regressions.
+- Corrected dark scatter-series contrast and preserved literal scientific axis labels.
+- Centralized presentation-listener teardown so closed views cannot receive late
+  backend updates or be revived when the same session is reopened.
+- Repeated both complete scientific branches against the current CLI and preserved
+  fresh test/analyzer/equivalence/visual evidence in the repository.
+- Documented a GUI-only source distribution and explicit public-release limitations.
+
+## 1.0.0 — 2026-09-01
+
+- Replaced duplicated GUI batch orchestration with the versioned CLI facade.
+- Added capability negotiation, authoritative preflight/run/load APIs, scoped path
+  restoration, shadow protection, progress/log callbacks, and safe cancellation.
+- Made statistics, phasor, clustering, grouping, and result loading artifact-backed.
+- Disabled unsupported GUI-only segmentation, manual-edit, and robust-statistics paths
+  rather than allowing scientific drift or silent fallback.
+- Added canonical group assignments, schema-3 manifests, artifact indexing, executable
+  source fingerprints, and atomic session replacement.
+- Added exact canonical artifact copying with manifest sidecars.
+- Corrected Large_FOV clustering metric selection and constant-correlation module
+  handling in the backend with regression tests.
+- Added low/high CLI equivalence, loader, dependency, cancellation, repeated-state,
+  interaction, and export tests; refreshed installation and user documentation.

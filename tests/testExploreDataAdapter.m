@@ -1,0 +1,152 @@
+classdef testExploreDataAdapter < matlab.unittest.TestCase
+    % Presentation-only schema adaptation for the linked Explore workspace.
+
+    properties (Constant)
+        GuiRoot = fileparts(fileparts(mfilename('fullpath')))
+    end
+
+    methods (TestClassSetup)
+        function addPaths(testCase)
+            addpath(testCase.GuiRoot);
+        end
+    end
+
+    methods (Test)
+        function testLowResVectorsBecomeExactCanonicalCellRows(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            session.bindLoadedRun(result);
+
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            samples = adapter.samples();
+            testCase.verifyEqual(samples.SampleLabel, "Sample_A");
+            testCase.verifyEqual(samples.GroupID, "Ctrl-00h");
+            testCase.verifyEqual(samples.CellCount, 2);
+
+            objects = adapter.objectsForSample("Sample_A");
+            testCase.verifyEqual(objects.CellID, ["Sample_A_Cell1"; "Sample_A_Cell2"]);
+            testCase.verifyEqual(objects.NADH_Intensity_au, [10; 20]);
+            testCase.verifyEqual(objects.TauAvAmp_NADH, [1.25; 2.5]);
+            testCase.verifyEqual(objects.OMI_Index, [-0.2; 0.4]);
+
+            rows = adapter.metricRows(objects(2, :));
+            tauRow = strcmp(rows(:, 1), 'TauAvAmp_NADH');
+            testCase.verifyEqual(rows{tauRow, 2}, 2.5);
+            testCase.verifyEqual(rows{tauRow, 3}, 'ns');
+            omiRow = strcmp(rows(:, 1), 'OMI_Index');
+            testCase.verifyEqual(rows{omiRow, 3}, 'dimensionless');
+        end
+
+        function testHighResRowsPassThroughWithoutNumericalChange(testCase)
+            session = flimgui.model.RunSession();
+            cellNetworkTable = table( ...
+                ["Cell_1"; "Cell_2"], ["Image_A"; "Image_A"], ...
+                [0.125; 0.875], [4.5; 9.25], [true; false], ...
+                'VariableNames', {'CellID', 'ImageLabel', 'OMI_Index', ...
+                'CellArea_um2', 'MitoDataAvailable'});
+            groupAssignments = table("Image_A", "PBM-00h", true, ...
+                'VariableNames', {'SampleLabel', 'GroupID', 'IsAssigned'});
+            result = testCase.baseResult('highres', groupAssignments);
+            result.cellNetworkTable = cellNetworkTable;
+            session.bindLoadedRun(result);
+
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Image_A");
+            testCase.verifyEqual(objects, cellNetworkTable);
+
+            rows = adapter.metricRows(objects(1, :));
+            areaRow = strcmp(rows(:, 1), 'CellArea_um2');
+            testCase.verifyEqual(rows{areaRow, 2}, 4.5);
+            testCase.verifyEqual(rows{areaRow, 3}, [char(956), 'm^2']);
+        end
+
+        function testQcAndProvenanceAreReadWithoutRecalculation(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            result.qcSummary = struct( ...
+                'xi2DataAvailable', true, ...
+                'photonDataAvailable', false, ...
+                'nCellsTotal', 2, ...
+                'nCellsFlaggedWarn', 1, ...
+                'nCellsFlaggedFail', 0, ...
+                'nCellsBelowMinPhoton', 0, ...
+                'flagVector', logical([0; 1]));
+            session.bindLoadedRun(result);
+
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            qc = adapter.qcRows("Sample_A", 2);
+            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Canonical QC flag'), 2}, 'Flagged');
+            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Fit-quality data'), 2}, 'Available');
+            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Photon-count data'), 2}, 'Unavailable');
+
+            provenance = adapter.provenanceRows();
+            hashRow = strcmp(provenance(:, 1), 'Source fingerprint');
+            testCase.verifyEqual(provenance{hashRow, 2}, 'abc123');
+            apiRow = strcmp(provenance(:, 1), 'Backend API');
+            testCase.verifyEqual(provenance{apiRow, 2}, '1.0.0');
+        end
+
+        function testArtifactRowsPreserveManifestStatesAndReasons(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+
+            artifacts = adapter.artifactRows();
+            testCase.verifyEqual(artifacts(1, :), ...
+                {'mainTable', 'completed', '', 'MainTable.mat'});
+            testCase.verifyEqual(artifacts(2, :), ...
+                {'classificationReport', 'skipped', ...
+                'insufficient-cells-or-classes', 'ClassificationReport.mat'});
+        end
+
+        function testSessionLogIsBoundedAndOrdered(testCase)
+            session = flimgui.model.RunSession();
+            for idx = 1:510
+                session.log('info', 'message-%d', idx);
+            end
+            testCase.verifyNumElements(session.LogEntries, 500);
+            testCase.verifyEqual(session.LogEntries(1).message, 'message-11');
+            testCase.verifyEqual(session.LogEntries(end).message, 'message-510');
+        end
+    end
+
+    methods (Access = private)
+        function result = lowResResult(testCase)
+            mainTable = table( ...
+                {{'Sample_A_Cell1', 'Sample_A_Cell2'}}, ...
+                {[10, 20]}, {[1.25, 2.5]}, {[-0.2, 0.4]}, {2}, ...
+                'VariableNames', {'CellIDs', 'NADH_Intensity_au', ...
+                'TauAvAmp_NADH', 'OMI_Index', 'CellNumber'}, ...
+                'RowNames', {'Sample_A'});
+            groupAssignments = table("Sample_A", "Ctrl-00h", true, ...
+                'VariableNames', {'SampleLabel', 'GroupID', 'IsAssigned'});
+            result = testCase.baseResult('lowres', groupAssignments);
+            result.mainTable = mainTable;
+        end
+
+        function result = baseResult(~, mode, groupAssignments)
+            artifacts = [ ...
+                struct('id', 'mainTable', 'file', 'MainTable.mat', ...
+                'variable', 'MainTable', 'required', true, ...
+                'state', 'completed', 'reason', ''), ...
+                struct('id', 'classificationReport', ...
+                'file', 'ClassificationReport.mat', 'variable', '', ...
+                'required', false, 'state', 'skipped', ...
+                'reason', 'insufficient-cells-or-classes')];
+            manifest = struct( ...
+                'schemaVersion', 3, 'status', 'completed', ...
+                'resolutionMode', mode, 'artifacts', artifacts, ...
+                'sourceProvenance', struct( ...
+                    'apiVersion', '1.0.0', ...
+                    'sourceTreeSHA256', 'abc123', ...
+                    'sourceFileCount', 110), ...
+                'environment', struct('matlabRelease', '2025b'));
+            result = struct( ...
+                'status', 'completed', 'mode', mode, ...
+                'outputRoot', tempdir, 'manifest', manifest, ...
+                'groupAssignments', groupAssignments, ...
+                'config', struct('datasetRoot', tempdir));
+        end
+    end
+end

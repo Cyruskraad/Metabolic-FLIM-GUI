@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: >-
+  If you use this graphical interface, cite this version of the FLIM Analysis
+  Workbench, the separately versioned FLIM_Pipeline backend, and the associated
+  scientific publication when available.
+title: 'FLIM Analysis Workbench: MATLAB interface to the Metabolic FLIM Pipeline'
+type: software
+authors:
+  - family-names: Kazemiraad
+    given-names: Cyrus
+    email: cyruskraad@gmail.com
+repository-code: 'https://github.com/Cyruskraad/Metabolic-FLIM-GUI'
+license: MIT
+version: 1.1.0-rc1
+date-released: '2026-09-12'
+abstract: >-
+  A MATLAB graphical workbench that delegates metabolic FLIM validation,
+  analysis, statistics, quality control, phasor analysis, clustering,
+  classification, figures, exports, and provenance to a versioned authoritative
+  FLIM_Pipeline backend.
