@@ -86,6 +86,8 @@ classdef testPrepareIntegrationFixes < matlab.uitest.TestCase
         function testEssentialRootReplacesDatasetPresentationAndNewRemainsBlank(testCase)
             a = fullfile(testCase.ProjectRoot, 'Large_FOV_FLIM', 'RawData_Large_FOV');
             b = testCase.highRoot();
+            testCase.assumeTrue(isfolder(a) && isfolder(b), ...
+                'Real Large_FOV and high-resolution datasets not present - skipping.');
             testCase.App.navigateTo('Dataset');
             field = findobj(testCase.App.Figure, 'Tag', 'PrepareDatasetRoot');
             testCase.type(field, a);
@@ -110,6 +112,9 @@ classdef testPrepareIntegrationFixes < matlab.uitest.TestCase
             testCase.verifyEqual(field.Value, '');
         end
         function testCapabilitiesRefreshesReviewedHighRootOnlyWhenActive(testCase)
+            testCase.assumeTrue(isfolder(fullfile(testCase.ProjectRoot, 'Large_FOV_FLIM', 'RawData_Large_FOV')) && ...
+                isfolder(testCase.highRoot()), ...
+                'Real Large_FOV and high-resolution datasets not present - skipping.');
             testCase.App.Session.Config.datasetRoot = fullfile(testCase.ProjectRoot, 'Large_FOV_FLIM', 'RawData_Large_FOV');
             testCase.App.navigateTo('Review');
             testCase.press(findobj(testCase.App.Figure, 'Tag', 'PrepareReviewButton'));
@@ -180,6 +185,8 @@ classdef testPrepareIntegrationFixes < matlab.uitest.TestCase
                 ["on" "on" "on"]);
         end
         function testOverviewHasTerminalMessageAfterOpenAndNew(testCase)
+            testCase.assumeTrue(isfolder(fullfile(testCase.ProjectRoot, 'Large_FOV_FLIM', 'RawData_Large_FOV')), ...
+                'Real Large_FOV dataset not present - skipping.');
             scratch = makeLabeledDatasetSubset(fullfile(testCase.ProjectRoot, 'Large_FOV_FLIM', 'RawData_Large_FOV'), {'Ctrl-PD1-50%-00h_1'});
             testCase.addTeardown(@() rmdir(scratch, 's'));
             c = testCase.App.Session.Config; c.datasetRoot = scratch;

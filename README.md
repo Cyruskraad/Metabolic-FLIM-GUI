@@ -36,7 +36,7 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin claude/workflow-display-revision
-git -C Metabolic-FLIM checkout --detach 6a7314d3d3e6b8453c221ed578ee6fd554823ff6
+git -C Metabolic-FLIM checkout --detach 6ed4ba493cd61055b6f2edf3dfd02306a618a554
 ```
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
@@ -83,7 +83,7 @@ model-free check. For the study’s strict AI modes, install the branch-specific
 dependencies and select the corresponding AI method in the configuration.
 The example has one acquisition in each branch and cannot estimate a treatment contrast.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/6a7314d3d3e6b8453c221ed578ee6fd554823ff6/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/6ed4ba493cd61055b6f2edf3dfd02306a618a554/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 
@@ -255,7 +255,15 @@ as well as failures when interpreting a run.
 - **Explore → Results** and **Compare** show the backend's saved overlays: by default
   the NAD(P)H lifetime map inside the segmented cells with their outlines and, at high
   resolution, the cell, nucleus, cytoplasm and mitochondrial masks. Each sample's
-  `<sample>_Overlay_display.json` records what an overlay shows.
+  `<sample>_Overlay_display.json` records what an overlay shows, and the views open on
+  the first overlay it lists (the lifetime figure); label masks and the ORR and OMI
+  overlays remain selectable. Runs without the record keep the manifest order.
+- **Explore → Statistics** shows, above the legacy cells-as-observations panel
+  (`Statistical_Results.xlsx`), the backend's field- and dish-aware contrasts read from
+  `AcquisitionAwareStatistics.csv`: field random-intercept model, ICC, design effect,
+  Welch test on field medians, field-cluster bootstrap and, when
+  `stats.acquisitionAware.dishPattern` is set, dish-level contrasts. Nothing is
+  recomputed.
 - **Explore**, **Spatial Metabolism** and **Publication Figure** omit the per-channel
   intensity and photon-count columns listed in the run manifest's `reporting` record
   unless that run set `stats.includeChannelIntensityEndpoints`; QC is shown as status
@@ -264,10 +272,26 @@ as well as failures when interpreting a run.
 
 ## Verification scope
 
-This repository contains the guided-workspace release candidate. A licensed
-MATLAB run of the GUI with the pinned CLI is pending. Independent Python and
-GNU Octave checks of the pinned CLI cover the two fitted-map examples and
-numerical functions. They do not exercise MATLAB graphics or the GUI.
+December 2026, MATLAB R2025b Update 4 on macOS (Apple M3 Max), GUI `3b60fef` and
+later test-only changes, backend `6a7314d`, `df77a8d` and `6ed4ba4`:
+
+- GUI suite in `-batch` (45 files, 239 tests): 217 passed, 0 real-defect failures;
+  the remaining tests need the original study datasets, which are not distributed,
+  and are skipped by assumption. Five files needed one retry after MATLAB's uifigure
+  renderer crashed under `-batch`; each passed in full on the retry.
+- Matched runs of the synthetic examples in the backend repository and of the real
+  high-resolution example field, once with `runFlimAnalysis` in `-batch` and once
+  through the visible Workbench (Prepare, Review, Run button, Explore, export, reopen)
+  with the same settings and separate output folders: every canonical MAT table,
+  label mask, settings record, reporting record and JSON sidecar identical with zero
+  tolerance (`isequaln`), workbooks equal cell for cell, exports byte-identical with
+  their manifest sidecar, and reopened runs restored exactly. See the backend
+  repository and the manuscript's supplementary tables for the full record.
+- Not exercised by gesture: the native save and folder dialogs (stubbed to fixed
+  paths), and Manual Segmentation navigation (opened programmatically).
+
+The September 2026 release check of 1.1.0-rc1 (backend `a64cd37`, R2025b Update 5)
+is superseded by the above.
 
 ## Troubleshooting
 

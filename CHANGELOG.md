@@ -13,9 +13,17 @@
   backends) display as before.
 - Saved overlays shown in Explore and Compare come from the backend, which now draws
   them from lifetime maps and measurement masks by default.
+- Explore, Preview and Compare open on the first overlay listed in the sample's
+  `<sample>_Overlay_display.json` (the lifetime figure) instead of the first TIFF in
+  the manifest (the label mask).
+- Explore → Statistics shows the backend's field- and dish-aware contrasts
+  (`AcquisitionAwareStatistics.csv`) above the legacy cells-as-observations panel.
+- Explore details label `_ns` columns and `ORR_RatioOfSums` with their units.
+- Three tests that need the original study datasets now skip by assumption when the
+  data are absent, as the other data-dependent tests do.
 - The gateway negotiates one optional backend function,
   `convertLifetimeImageToNanoseconds`; backends without it still connect.
-- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`6a7314d`).
+- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`6ed4ba4`).
 
 ## 1.1.0-rc1 — 2026-09-12
 
