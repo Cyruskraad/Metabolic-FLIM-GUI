@@ -13,18 +13,24 @@ launchFlimGui();
    or **Open completed run** to inspect a canonical completed result. New keeps the
    editable scientific draft and does not delete output folders. Open does not replace
    that draft.
-2. Choose the dataset in **Dataset**. Edit the complete unapplied configuration in
+2. In **Dataset**, enter the dataset root and press **Discover & Validate** before
+   editing settings; a typed path is registered only by this button. (A
+   high-resolution dataset with the default U-Net route cannot be validated until
+   the U-Net folder, or **classical** segmentation, and the dataset root are set in
+   **Essential settings** and applied.) Edit the complete unapplied configuration in
    **Essential settings** or searchable **Advanced settings**. Search and navigation do
    not apply settings or reset defaults; Advanced tooltips identify exact CLI paths.
-3. Select **Apply**, then **Review**. Apply uses CLI configuration validation; Review
-   is tied to the applied draft and selected dataset. A draft or dataset change makes
-   Review stale. Run validates again through the CLI.
-4. In **Run**, follow the stage, count-based sample progress, and bounded log. Cancel
+3. Press **Apply settings**, then **Review applied settings**. Apply uses CLI
+   configuration validation; Review is tied to the applied draft and selected
+   dataset. A draft or dataset change makes Review stale. Press **Continue to Run**;
+   Run validates again through the CLI.
+4. In **Run**, press **Run Full Pipeline** and follow the stage, count-based sample
+   progress, and bounded log. Cancel
    is cooperative at CLI safe checkpoints, so it is not immediate and a cancelled run
    is not a completed analysis.
 5. In **Explore**, inspect canonical artifacts. Request image comparison or the
-   Cell/QC/Provenance/Artifacts/Log drawers as needed. Use **Copy Canonical Artifact**
-   for an exact artifact plus manifest sidecar.
+   Cell/QC/Provenance/Artifacts/Log drawers as needed. Use **Actions → Copy canonical
+   table…** for an exact artifact plus manifest sidecar.
 
 ## Visual orientation
 

@@ -67,21 +67,31 @@ For the extracted-source path and the exact GUI-only package boundary, see
 
 ## Run the two-field example
 
-Start with the low-resolution example in the pinned backend checkout. In
-**Prepare → Dataset**, choose
-`src/FLIM_Pipeline/examples/private_figure_example_dataset/lowres` relative to the
-backend repository. Set an empty, writable output folder outside the example
-dataset. In **Essential settings**, choose **classical** low-resolution segmentation
-for an installation check on a system without Cellpose. Apply, open **Review** and
-run preflight, then launch the analysis from **Run**. Open **Explore** after
-completion to inspect the artifacts and preserve the generated `RunManifest.json`.
+Start with the low-resolution example in the pinned backend checkout:
+
+1. In **Prepare → Dataset**, enter
+   `src/FLIM_Pipeline/examples/private_figure_example_dataset/lowres` (as an absolute
+   path inside the backend repository) and press **Discover & Validate**. Do this
+   before editing settings: a typed path is registered only by this button.
+2. In **Essential settings**, choose **classical** low-resolution segmentation for an
+   installation check on a system without Cellpose, and an empty, writable output
+   folder outside the example dataset. Press **Apply settings**.
+3. Press **Review applied settings** to see the backend preflight, then **Continue to
+   Run** and **Run Full Pipeline**. Open **Explore** after completion to inspect the
+   artifacts and keep the generated `RunManifest.json`.
 
 To exercise the high-resolution branch, start a separate run with
 `src/FLIM_Pipeline/examples/private_figure_example_dataset/highres_50P_18h` and its
-own output folder. Select **classical** for high-resolution segmentation for a
-model-free check. For the study’s strict AI modes, install the branch-specific
-dependencies and select the corresponding AI method in the configuration.
-The example has one acquisition in each branch and cannot estimate a treatment contrast.
+own output folder. The default high-resolution route needs the U-Net dependency, so
+validating this dataset with default settings stops with a message asking for it.
+First set, in **Essential settings**, the dataset root, **classical** high-resolution
+segmentation (a model-free check; it returns whole-cell masks only) or the U-Net
+folder (`segmentationDependencyDir`), and the output folder; press **Apply
+settings**, then **Discover & Validate** in **Dataset**, and continue as above.
+The example has one acquisition in each branch and cannot estimate a treatment
+contrast. The synthetic datasets in the backend's
+`src/SyntheticDataGenerator/examples/` run the same way without private data or
+trained weights.
 
 See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/6ed4ba493cd61055b6f2edf3dfd02306a618a554/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
@@ -116,26 +126,29 @@ mandatory wizard.
    presentation and review state. It preserves the scientific draft and never deletes
    an output folder. Choose **Open completed run** only to inspect immutable canonical
    artifacts; it does not import or silently replace your editable settings.
-2. In **Dataset**, choose the input root. In **Essential settings**, edit the
+2. In **Dataset**, enter the input root and press **Discover & Validate**. In
+   **Essential settings**, edit the
    researcher-facing controls. **Advanced settings** is searchable and exposes the
    complete draft, including unknown leaves; tooltips use exact dotted CLI field paths.
 3. Editing, changing context, or searching does not apply settings or restore defaults.
-   **Apply** validates the entire unapplied draft with the CLI. **Review** is tied to
+   **Apply settings** validates the entire unapplied draft with the CLI. **Review
+   applied settings** is tied to
    that applied configuration and the selected dataset. Any later draft or dataset
    change makes the prior review stale.
-4. Use **Review** to check the authoritative preflight summary, then enter **Run**.
+4. Use **Review** to check the authoritative preflight summary, then **Continue to
+   Run** and start it with **Run Full Pipeline**.
    Execution validates again through the CLI before scientific work begins.
 5. **Run** shows the authoritative stage, sample progress, bounded log, and actions.
    Duplicate starts are blocked. Cancellation is cooperative at CLI safe checkpoints,
    not instantaneous; a partial cancelled run does not imply completed analysis.
 6. In **Explore**, inspect one saved image and request comparison or the compact
    Cell, QC, Provenance, Artifacts, and Log drawers as needed. Raw preview is
-   inspection-only. **Copy Canonical Artifact** copies the exact CLI `.mat` artifact
-   with its `RunManifest.json` sidecar; the GUI never rebuilds display data into a new
+   inspection-only. **Actions → Copy canonical table…** copies the exact CLI `.mat`
+   artifact with its `RunManifest.json` sidecar; the GUI never rebuilds display data into a new
    scientific export.
 
 **Preview** and **Manual Segmentation** are intentionally read-only in this release.
-They show raw channel context and canonical saved overlays; manual scientific editing
+They show the input NAD(P)H and FAD lifetime maps and canonical saved overlays; manual scientific editing
 or a separate GUI segmentation path is unavailable.
 
 Changing scientific configuration, the dataset, or the segmentation dependency folder
