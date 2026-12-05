@@ -9,6 +9,7 @@ classdef StatsTab < handle
         VariableDropdown
         PairDropdown
         Status
+        ClusteredTable
         SummaryTable
         DetailTable
         Presentation
@@ -48,8 +49,8 @@ classdef StatsTab < handle
 
         function buildUI(obj, parentTab, robustCapability)
             theme = flimgui.view.AppTheme;
-            outer = uigridlayout(parentTab, [4, 1]);
-            outer.RowHeight = {theme.Spacing.ToolbarRowHeight, 50, '2x', '1x'};
+            outer = uigridlayout(parentTab, [5, 1]);
+            outer.RowHeight = {theme.Spacing.ToolbarRowHeight, 50, '1.6x', '1.4x', '1x'};
             theme.applyPageDefaults(outer);
 
             toolbar = uigridlayout(outer, [1, 6]);
@@ -73,15 +74,22 @@ classdef StatsTab < handle
             obj.Status = flimgui.view.widgets.StatusChip(toolbar);
 
             note = uilabel(outer, ...
-                'Text', ['Inference uses the experimental unit and multiple-comparison correction ' ...
-                    'recorded by the CLI. Cell-level rows must not be treated as independent ' ...
-                    'replicates unless that design is scientifically justified.'], ...
+                'Text', ['Field- and dish-aware contrasts treat the field of view (and, when ' ...
+                    'stats.acquisitionAware.dishPattern is set, the dish) as the unit. The legacy ' ...
+                    'panel below treats each cell as an observation and is kept for compatibility; ' ...
+                    'cell rows are not independent replicates.'], ...
                 'WordWrap', 'on', 'FontColor', theme.Color.Warning, ...
                 'VerticalAlignment', 'top');
             note.Layout.Row = 2;
 
+            clusteredContainer = uipanel(outer, ...
+                'Title', 'Field- and dish-aware contrasts (AcquisitionAwareStatistics.csv)');
+            clusteredLayout = uigridlayout(clusteredContainer, [1, 1]);
+            clusteredLayout.Padding = theme.Spacing.PanelPadding;
+            obj.ClusteredTable = uitable(clusteredLayout, 'Data', {}, 'ColumnName', {});
+
             summaryContainer = uipanel(outer, ...
-                'Title', 'Canonical Statistical_Results.xlsx Summary');
+                'Title', 'Legacy panel, cells as observations (Statistical_Results.xlsx)');
             summaryLayout = uigridlayout(summaryContainer, [1, 1]);
             summaryLayout.Padding = theme.Spacing.PanelPadding;
             obj.SummaryTable = uitable(summaryLayout, 'Data', {}, 'ColumnName', {});
@@ -104,6 +112,7 @@ classdef StatsTab < handle
             end
             obj.VariableDropdown.Items = variables;
             obj.PairDropdown.Items = pairs;
+            obj.refreshClustered();
             obj.refreshSummary();
             obj.onSelectionChanged();
             if obj.Session.ResultsStale
@@ -113,6 +122,26 @@ classdef StatsTab < handle
                 obj.Status.setWarning('No canonical statistical results are loaded.');
             else
                 obj.Status.setIdle('Canonical CLI statistics loaded.');
+            end
+        end
+
+        function refreshClustered(obj)
+            try
+                clustered = obj.StatsService.acquisitionAwareTable();
+            catch ME
+                obj.ClusteredTable.Data = {};
+                obj.ClusteredTable.ColumnName = {};
+                obj.Status.setError(sprintf('Could not read field- and dish-aware contrasts: %s', ME.message));
+                return;
+            end
+            if isempty(clustered) || height(clustered) == 0
+                obj.ClusteredTable.Data = {['Not written by this run ' ...
+                    '(stats.acquisitionAware.enabled, at least two fields per arm).']};
+                obj.ClusteredTable.ColumnName = {'Field- and dish-aware contrasts'};
+            else
+                [data, names] = flimgui.model.TableAdapter.fromPlainTable(clustered);
+                obj.ClusteredTable.Data = data;
+                obj.ClusteredTable.ColumnName = names;
             end
         end
 

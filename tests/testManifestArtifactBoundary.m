@@ -194,6 +194,48 @@ classdef testManifestArtifactBoundary < matlab.unittest.TestCase
             testCase.verifyEqual(loaded.ExactValue, 42);
         end
 
+        function testStatsReadsDeclaredAcquisitionAwareContrasts(testCase)
+            % December 2026: the Statistics view shows the CLI's field- and
+            % dish-aware contrasts read from the declared CSV, without
+            % recomputation, and omits rows for per-channel intensity columns
+            % listed in the run's reporting record.
+            contrasts = table(["TauAvAmp_NADH"; "NADH_Intensity_au"], ["Synth"; "Synth"], ...
+                [0.0291694; 12.5], [-0.000998; 1], [0.059335; 20], [0.255253; 0.1], ...
+                [32.51109; 2], [4; 4], [0.031698; 3], [6; 6], [0.181573; 0.5], ...
+                [7; 7], ...
+                'VariableNames', {'Variable', 'ConditionLabel', 'LmmEstimate', ...
+                'LmmCILower', 'LmmCIUpper', 'ICC', 'DesignEffect', 'NDishesControl', ...
+                'DishEstimate', 'DishDF', 'DishP', 'NotDisplayed'});
+            writetable(contrasts, fullfile(testCase.ScratchRoot, 'AcquisitionAwareStatistics.csv'));
+            artifacts = testCase.artifact('acqAware', 'AcquisitionAwareStatistics.csv', ...
+                'completed', 'file', '');
+            testCase.bindCompletedManifest(artifacts);
+            service = flimgui.controller.StatsService(testCase.Gateway, testCase.Session);
+
+            loaded = service.acquisitionAwareTable();
+            testCase.verifyEqual(height(loaded), 2);
+            testCase.verifyEqual(loaded.LmmEstimate(1), 0.0291694, 'AbsTol', 1e-12);
+            testCase.verifyEqual(loaded.DishDF(1), 6);
+            testCase.verifyFalse(ismember('NotDisplayed', loaded.Properties.VariableNames));
+
+            manifest = struct('schemaVersion', 3, 'status', 'completed', ...
+                'artifacts', artifacts, 'reporting', struct( ...
+                'includeChannelIntensityEndpoints', false, ...
+                'channelIntensityColumns', {{'NADH_Intensity_au'}}));
+            testCase.Session.bindLoadedRun(struct('status', 'completed', ...
+                'outputRoot', testCase.ScratchRoot, 'manifest', manifest));
+            loaded = service.acquisitionAwareTable();
+            testCase.verifyEqual(cellstr(loaded.Variable), {'TauAvAmp_NADH'});
+        end
+
+        function testStatsWithoutAcquisitionAwareFileIsEmpty(testCase)
+            artifacts = testCase.artifact('mainTable', 'MainTable.mat', ...
+                'completed', 'data', '');
+            testCase.bindCompletedManifest(artifacts);
+            service = flimgui.controller.StatsService(testCase.Gateway, testCase.Session);
+            testCase.verifyEqual(height(service.acquisitionAwareTable()), 0);
+        end
+
         function testPublicationExportCopiesRunManifestSidecar(testCase)
             artifacts = testCase.artifact('mainTable', 'MainTable.mat', ...
                 'completed', 'data', '');

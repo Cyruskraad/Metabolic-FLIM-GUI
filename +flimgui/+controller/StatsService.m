@@ -28,6 +28,40 @@ classdef StatsService < flimgui.controller.PipelineService
             end
         end
 
+        function clustered = acquisitionAwareTable(obj)
+            %ACQUISITIONAWARETABLE Field- and dish-aware contrasts saved by the CLI.
+            %   Reads the completed, manifest-declared AcquisitionAwareStatistics.csv
+            %   (field-of-view random-intercept model, ICC, design effect, Welch test
+            %   on field medians, field-cluster bootstrap and, when a dish pattern was
+            %   configured, dish-level contrasts) and returns the display columns that
+            %   are present. Nothing is recomputed. Rows for per-channel intensity or
+            %   photon-count columns listed in the run's reporting record are omitted.
+            %   Returns an empty table when the run did not write the file.
+            clustered = table();
+            artifacts = obj.Session.completedArtifacts();
+            for idx = 1:numel(artifacts)
+                artifact = artifacts(idx);
+                if ~isfield(artifact, 'file') || ...
+                        ~strcmp(char(artifact.file), 'AcquisitionAwareStatistics.csv')
+                    continue;
+                end
+                csvPath = obj.Session.artifactPath(artifact);
+                if isempty(csvPath) || ~isfile(csvPath)
+                    return;
+                end
+                raw = readtable(csvPath, 'TextType', 'string', ...
+                    'VariableNamingRule', 'preserve', 'Delimiter', ',');
+                wanted = flimgui.controller.StatsService.acquisitionAwareColumns();
+                keep = wanted(ismember(wanted, raw.Properties.VariableNames));
+                clustered = raw(:, keep);
+                hidden = obj.Session.hiddenChannelIntensityColumns();
+                if ~isempty(hidden) && ismember('Variable', keep)
+                    clustered = clustered(~ismember(string(clustered.Variable), string(hidden)), :);
+                end
+                return;
+            end
+        end
+
         function pairs = availablePairs(~, statsResults)
             %AVAILABLEPAIRS Condition-pair label strings from
             %   STATSRESULTS.meta.pairsFound (the struct array returned by
@@ -61,6 +95,22 @@ classdef StatsService < flimgui.controller.PipelineService
             if isfield(statsResults, validVar) && isfield(statsResults.(validVar), validCond)
                 detail = statsResults.(validVar).(validCond);
             end
+        end
+    end
+
+    methods (Static)
+        function names = acquisitionAwareColumns()
+            %ACQUISITIONAWARECOLUMNS Columns shown from AcquisitionAwareStatistics.csv.
+            names = {'Variable', 'ConditionLabel', 'Status', ...
+                'NAcquisitionsControl', 'NAcquisitionsTreatment', ...
+                'NCellsControl', 'NCellsTreatment', ...
+                'LmmEstimate', 'LmmCILower', 'LmmCIUpper', 'LmmDF', 'LmmP', ...
+                'ICC', 'DesignEffect', 'AcqMedianDifference', 'AcqWelchP', ...
+                'ClusterBootstrapCILower', 'ClusterBootstrapCIUpper', ...
+                'DishStatus', 'NDishesControl', 'NDishesTreatment', ...
+                'DishEstimate', 'DishCILower', 'DishCIUpper', 'DishDF', 'DishP', ...
+                'NestedEstimate', 'NestedCILower', 'NestedCIUpper', ...
+                'LmmPAdjusted', 'DishPAdjusted', 'CorrectionMethod'};
         end
     end
 end
