@@ -266,6 +266,28 @@ classdef RunSession < handle
             obj.notifyStateChanged();
         end
 
+        function names = hiddenChannelIntensityColumns(obj)
+            %HIDDENCHANNELINTENSITYCOLUMNS Per-cell columns the loaded run keeps out of comparisons.
+            %   Read from the run manifest's reporting record (backend December
+            %   2026 and later): the per-channel intensity and photon-count
+            %   columns, unless that run set
+            %   stats.includeChannelIntensityEndpoints. Runs without the record
+            %   hide nothing, so older runs display as before.
+            names = {};
+            if ~isstruct(obj.Manifest) || ~isfield(obj.Manifest, 'reporting')
+                return;
+            end
+            reporting = obj.Manifest.reporting;
+            if isfield(reporting, 'includeChannelIntensityEndpoints') && ...
+                    logical(reporting.includeChannelIntensityEndpoints)
+                return;
+            end
+            if isfield(reporting, 'channelIntensityColumns')
+                names = cellstr(string(reporting.channelIntensityColumns));
+                names = reshape(names, 1, []);
+            end
+        end
+
         function artifacts = completedArtifacts(obj, kind, sampleLabel)
             %COMPLETEDARTIFACTS Manifest entries eligible for presentation.
             arguments

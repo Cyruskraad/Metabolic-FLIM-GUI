@@ -1,12 +1,14 @@
 classdef ManualSegmentationTab < handle
     %MANUALSEGMENTATIONTAB Read-only status view for an unavailable feature.
     %   Backend API 1 has no provenance-safe manual-mask contract. The tab
-    %   may display raw source data but cannot create, modify, load into a
+    %   shows the sample's input NAD(P)H lifetime map (December 2026; it
+    %   previously showed the photon-count image) but cannot create, modify, load into a
     %   run, or compute from manual masks.
 
     properties (Access = private)
         Session
         ManualService
+        PreviewService
         LabelDropdown
         Status
         Explanation
@@ -14,9 +16,10 @@ classdef ManualSegmentationTab < handle
     end
 
     methods
-        function obj = ManualSegmentationTab(parentTab, manualService, ~, session)
+        function obj = ManualSegmentationTab(parentTab, manualService, previewService, session)
             obj.Session = session;
             obj.ManualService = manualService;
+            obj.PreviewService = previewService;
             obj.buildUI(parentTab);
             obj.Session.addPresentationListener('StateChanged', @(~, ~) obj.refresh());
             obj.refresh();
@@ -35,7 +38,7 @@ classdef ManualSegmentationTab < handle
             toolbar.Padding = theme.Spacing.NonePadding;
             obj.LabelDropdown = uidropdown(toolbar, ...
                 'Items', {'(no dataset loaded)'}, ...
-                'Tooltip', 'Choose a validated sample to inspect its raw NADH Events image.', ...
+                'Tooltip', 'Choose a validated sample to inspect its input NAD(P)H lifetime map.', ...
                 'ValueChangedFcn', @(~, ~) obj.onLabelChanged());
             disabledTip = ['Unavailable in backend API 1: a versioned, provenance-safe ' ...
                 'manual-mask input contract is required.'];
@@ -58,7 +61,7 @@ classdef ManualSegmentationTab < handle
             obj.Explanation.Layout.Row = 2;
 
             previewContainer = uipanel(outer, 'Title', ...
-                'Read-only raw NADH Events context (not a segmentation result)');
+                'Read-only input NAD(P)H lifetime map (tau_Av_Amp; not a segmentation result)');
             previewContainer.Layout.Row = 3;
             obj.ImagePanel = flimgui.view.widgets.ImagePreviewPanel(previewContainer);
         end
@@ -97,9 +100,10 @@ classdef ManualSegmentationTab < handle
                 mode = obj.Session.ModeInfo.mode;
             end
             try
-                nadh = obj.ManualService.loadChannels(obj.Session.Dataset.labelDirs(idx), mode);
-                obj.ImagePanel.showImage(nadh.events, ...
-                    sprintf('%s — raw NADH Events', label), 'Colormap', 'gray');
+                maps = obj.PreviewService.loadLifetimeMaps(obj.Session.Dataset.labelDirs(idx), mode);
+                obj.ImagePanel.showImage(maps.nadh, ...
+                    sprintf('%s — NAD(P)H tau_Av_Amp (%s)', label, maps.unit), ...
+                    'Colormap', 'parula', 'ShowColorbar', true);
                 if obj.ManualService.hasManualMask(obj.Session.DatasetRoot, label)
                     obj.Status.setWarning('An existing manual-mask file was detected and preserved; it is not applied.');
                 else
@@ -107,7 +111,7 @@ classdef ManualSegmentationTab < handle
                 end
             catch ME
                 obj.ImagePanel.clear();
-                obj.Status.setError(sprintf('Could not load raw source image: %s', ME.message));
+                obj.Status.setError(sprintf('Could not load the input lifetime map: %s', ME.message));
             end
         end
     end

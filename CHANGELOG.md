@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0-rc2 — 2026-12-05
+
+- Preview and Manual Segmentation now show each sample's input NAD(P)H and FAD
+  amplitude-weighted lifetime maps (`tau_Av_Amp`, converted to ns by the backend)
+  instead of the per-channel photon-count (`Events`) images. The colour range follows
+  the configuration's `display.lifetimeRange_ns`.
+- Explore Results, Spatial Metabolism and Publication Figure omit the per-channel
+  intensity and photon-count columns that the loaded run lists in its manifest
+  `reporting` record, unless that run set `stats.includeChannelIntensityEndpoints`.
+  The canonical tables and exports keep every column; runs without the record (older
+  backends) display as before.
+- Saved overlays shown in Explore and Compare come from the backend, which now draws
+  them from lifetime maps and measurement masks by default.
+- The gateway negotiates one optional backend function,
+  `convertLifetimeImageToNanoseconds`; backends without it still connect.
+- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`6a7314d`).
+
 ## 1.1.0-rc1 — 2026-09-12
 
 - Introduced the calmer Prepare → Run → Explore workspace with compatible logical

@@ -10,5 +10,5 @@ citation and license files, and three screenshots of empty workspaces.
 Sample acquisitions are available from the pinned backend. Trained models,
 private study data, run outputs, and local validation logs are held separately.
 
-The `1.1.0-rc1` label denotes a source release candidate. See
+The `1.1.0-rc2` label denotes a source release candidate. See
 [verification scope](../README.md#verification-scope) for the current coverage.

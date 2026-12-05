@@ -82,7 +82,7 @@ classdef ExploreDataAdapter < handle
             end
         end
 
-        function rows = metricRows(~, objectRow)
+        function rows = metricRows(obj, objectRow)
             rows = cell(0, 3);
             if isempty(objectRow) || height(objectRow) == 0
                 return;
@@ -93,9 +93,10 @@ classdef ExploreDataAdapter < handle
                 'SegmentationModelId', 'SegmentationModelSHA256', ...
                 'LifetimeInputUnitResolved'};
             names = objectRow.Properties.VariableNames;
+            hidden = obj.Session.hiddenChannelIntensityColumns();
             for idx = 1:numel(names)
                 name = names{idx};
-                if ismember(name, identifiers)
+                if ismember(name, identifiers) || ismember(name, hidden)
                     continue;
                 end
                 value = objectRow.(name);
@@ -108,6 +109,10 @@ classdef ExploreDataAdapter < handle
                 rows(end + 1, :) = {name, ... %#ok<AGROW>
                     flimgui.model.TableAdapter.formatValue(value), ...
                     flimgui.model.ExploreDataAdapter.unitFor(name, value)};
+            end
+            if any(ismember(hidden, names))
+                rows(end + 1, :) = {'Per-channel intensity and photon counts', ...
+                    'In the canonical table; not shown or compared', ''};
             end
         end
 

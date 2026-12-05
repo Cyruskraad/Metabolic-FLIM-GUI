@@ -65,8 +65,8 @@ classdef PreviewTab < handle
             images = uigridlayout(outer, [1, 3]);
             images.Layout.Row = 3;
             images.Padding = theme.Spacing.NonePadding;
-            rawContainer = uipanel(images, 'Title', 'Raw NADH Events');
-            fadContainer = uipanel(images, 'Title', 'Raw FAD Events');
+            rawContainer = uipanel(images, 'Title', 'NAD(P)H lifetime map (tau_Av_Amp, input)');
+            fadContainer = uipanel(images, 'Title', 'FAD lifetime map (tau_Av_Amp, input)');
             overlayContainer = uipanel(images, 'Title', 'Canonical CLI Overlay');
             obj.RawPanel = flimgui.view.widgets.ImagePreviewPanel(rawContainer);
             obj.FadPanel = flimgui.view.widgets.ImagePreviewPanel(fadContainer);
@@ -124,22 +124,37 @@ classdef PreviewTab < handle
                         mode = obj.Session.ModeInfo.mode;
                     end
                     try
-                        [nadh, fad] = obj.PreviewService.loadRawChannels( ...
+                        maps = obj.PreviewService.loadLifetimeMaps( ...
                             obj.Session.Dataset.labelDirs(idx), mode);
-                        obj.RawPanel.showImage(nadh.events, sprintf('%s — raw NADH', label), ...
-                            'Colormap', 'gray');
-                        obj.FadPanel.showImage(fad.events, sprintf('%s — raw FAD', label), ...
-                            'Colormap', 'gray');
+                        range = obj.lifetimeRange(maps.unit);
+                        obj.RawPanel.showImage(maps.nadh, ...
+                            sprintf('%s — NAD(P)H tau_Av_Amp (%s)', label, maps.unit), ...
+                            'Colormap', 'parula', 'DisplayRange', range, 'ShowColorbar', true);
+                        obj.FadPanel.showImage(maps.fad, ...
+                            sprintf('%s — FAD tau_Av_Amp (%s)', label, maps.unit), ...
+                            'Colormap', 'parula', 'DisplayRange', range, 'ShowColorbar', true);
                     catch ME
-                        obj.Status.setWarning(sprintf('Raw channels unavailable: %s', ME.message));
+                        obj.Status.setWarning(sprintf('Input lifetime maps unavailable: %s', ME.message));
                     end
                 end
             end
             if obj.Session.ResultsStale
-                obj.Status.setWarning(['Raw channels remain available, but saved canonical overlays are ' ...
+                obj.Status.setWarning(['Input lifetime maps remain available, but saved canonical overlays are ' ...
                     'disabled because the displayed result is stale. Run the full pipeline again.']);
             else
                 obj.Status.setIdle('Ready to load the saved canonical overlay.');
+            end
+        end
+
+        function range = lifetimeRange(obj, unit)
+            % Colour range of the backend configuration (display.lifetimeRange_ns),
+            % so preview colours match the saved overlays; automatic when the
+            % unit is not nanoseconds or the configuration has no such field.
+            range = [];
+            config = obj.Session.Config;
+            if strcmp(unit, 'ns') && isstruct(config) && isfield(config, 'display') && ...
+                    isfield(config.display, 'lifetimeRange_ns')
+                range = double(config.display.lifetimeRange_ns);
             end
         end
 

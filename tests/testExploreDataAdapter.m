@@ -37,6 +37,39 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
             testCase.verifyEqual(rows{omiRow, 3}, 'dimensionless');
         end
 
+        function testRunReportingRecordHidesChannelIntensityColumns(testCase)
+            % December 2026: a run whose manifest lists per-channel intensity
+            % columns keeps them in the canonical rows but the metric view
+            % omits them; a run without the record (older backend) shows all.
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            result.manifest.reporting = struct('channelIntensityViews', false, ...
+                'includeChannelIntensityEndpoints', false, ...
+                'channelIntensityColumns', {{'NADH_Intensity_au', 'FAD_Intensity_au'}});
+            session.bindLoadedRun(result);
+            testCase.verifyEqual(session.hiddenChannelIntensityColumns(), ...
+                {'NADH_Intensity_au', 'FAD_Intensity_au'});
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Sample_A");
+            testCase.verifyEqual(objects.NADH_Intensity_au, [10; 20], ...
+                'Canonical rows must keep every column.');
+            rows = adapter.metricRows(objects(1, :));
+            testCase.verifyFalse(any(strcmp(rows(:, 1), 'NADH_Intensity_au')));
+            testCase.verifyTrue(any(strcmp(rows(:, 1), 'TauAvAmp_NADH')));
+            testCase.verifyTrue(any(strcmp(rows(:, 1), 'Per-channel intensity and photon counts')));
+
+            result.manifest.reporting.includeChannelIntensityEndpoints = true;
+            session.bindLoadedRun(result);
+            testCase.verifyEmpty(session.hiddenChannelIntensityColumns());
+
+            legacy = testCase.lowResResult();
+            session.bindLoadedRun(legacy);
+            testCase.verifyEmpty(session.hiddenChannelIntensityColumns());
+            rows = flimgui.model.ExploreDataAdapter(session).metricRows( ...
+                flimgui.model.ExploreDataAdapter(session).objectsForSample("Sample_A"));
+            testCase.verifyTrue(any(strcmp(rows(:, 1), 'NADH_Intensity_au')));
+        end
+
         function testHighResRowsPassThroughWithoutNumericalChange(testCase)
             session = flimgui.model.RunSession();
             cellNetworkTable = table( ...

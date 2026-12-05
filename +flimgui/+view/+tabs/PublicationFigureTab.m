@@ -107,6 +107,10 @@ classdef PublicationFigureTab < handle
                 return;
             end
             idCols = {'CellIDs', 'CellID', 'ImageLabel'};
+            % Per-channel intensity and photon-count columns are not offered
+            % for comparison figures unless the run included them (backend
+            % reporting record; see RunSession.hiddenChannelIntensityColumns).
+            idCols = [idCols, obj.Session.hiddenChannelIntensityColumns()];
             variableNames = setdiff(groupedTable.Properties.VariableNames, idCols, 'stable');
             if isempty(variableNames)
                 variableNames = {'(no numeric variables)'};

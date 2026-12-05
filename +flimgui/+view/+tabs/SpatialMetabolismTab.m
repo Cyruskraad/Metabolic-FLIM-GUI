@@ -122,6 +122,10 @@ classdef SpatialMetabolismTab < handle
             end
             cellNetworkTable = obj.Session.CellNetworkTable;
             columns = flimgui.model.SpatialMetabolismAdapter.availableColumnsFor(cellNetworkTable, obj.ModeDropdown.Value);
+            % Per-channel intensity columns stay in the canonical table but
+            % are not displayed unless the loaded run included them.
+            hidden = obj.Session.hiddenChannelIntensityColumns();
+            columns = setdiff(columns, hidden, 'stable');
             if isempty(columns)
                 obj.XDropdown.Items = {'(no columns available for this mode)'};
                 obj.YDropdown.Items = {'(no columns available for this mode)'};
@@ -135,6 +139,7 @@ classdef SpatialMetabolismTab < handle
             obj.YDropdown.Value = columns{min(2, numel(columns))};
 
             filtered = flimgui.model.SpatialMetabolismAdapter.filterTable(cellNetworkTable, obj.ModeDropdown.Value);
+            filtered(:, intersect(filtered.Properties.VariableNames, hidden, 'stable')) = [];
             [data, columnNames] = flimgui.model.TableAdapter.fromPlainTable(filtered);
             obj.ResultsTableView.setData(data, columnNames);
             obj.Status.setIdle(sprintf('%d cell(s), %d metric(s) available.', height(filtered), numel(columns)));

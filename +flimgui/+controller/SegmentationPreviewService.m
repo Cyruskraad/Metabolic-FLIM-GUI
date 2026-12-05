@@ -20,6 +20,18 @@ classdef SegmentationPreviewService < flimgui.controller.PipelineService
             fad = obj.Gateway.loadChannelImages(labelDir.fadPath, mode);
         end
 
+        function maps = loadLifetimeMaps(obj, labelDir, mode)
+            %LOADLIFETIMEMAPS Input amplitude-weighted lifetime maps of one sample.
+            %   MAPS.nadh and MAPS.fad are the fitted tau_Av_Amp maps read and
+            %   unit-converted by the backend; MAPS.unit is 'ns' (or 'as
+            %   stored' with a backend that predates the conversion API).
+            %   Per-channel intensity and photon-count images are not part
+            %   of the default preview (December 2026).
+            [nadh, fad] = obj.loadRawChannels(labelDir, mode);
+            [maps.nadh, maps.unit] = obj.Gateway.lifetimeImageInNanoseconds(nadh.tauAvAmp);
+            maps.fad = obj.Gateway.lifetimeImageInNanoseconds(fad.tauAvAmp);
+        end
+
         function varargout = segmentOnly(obj, varargin)
             varargout = cell(1, nargout); %#ok<NASGU>
             status = obj.capabilityStatus();

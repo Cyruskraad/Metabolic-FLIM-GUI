@@ -11,7 +11,7 @@ authors:
     email: cyruskraad@gmail.com
 repository-code: 'https://github.com/Cyruskraad/Metabolic-FLIM-GUI'
 license: MIT
-version: 1.1.0-rc1
+version: 1.1.0-rc2
 date-released: '2026-09-12'
 abstract: >-
   A MATLAB graphical workbench that delegates metabolic FLIM validation,

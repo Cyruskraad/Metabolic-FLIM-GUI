@@ -1,6 +1,6 @@
 # FLIM Analysis Workbench
 
-Version 1.1.0-rc1 is a MATLAB `uifigure` application for the Metabolic FLIM
+Version 1.1.0-rc2 is a MATLAB `uifigure` application for the Metabolic FLIM
 Pipeline. The GUI is an interface to a separate, versioned `FLIM_Pipeline`
 installation; it is not a second analysis pipeline.
 
@@ -19,7 +19,9 @@ loaded from canonical run artifacts rather than recalculated by views.
 - Image Processing Toolbox and Statistics and Machine Learning Toolbox.
 - Deep Learning Toolbox when AI segmentation is selected.
 - Wavelet Toolbox for configurations that request wavelet-based rendering.
-- A compatible Cellpose/Python installation when large-field Cellpose is selected.
+- Medical Imaging Toolbox with its Interface for Cellpose support package when
+  large-field Cellpose is selected (no separate Python installation was needed on the
+  tested Mac).
 - The trained high-resolution U-Net and its MATLAB adapter when high-resolution AI
   segmentation is selected. The model is not bundled here.
 
@@ -33,8 +35,8 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 ```sh
 git clone https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
-git -C Metabolic-FLIM fetch origin codex/modular-flim-cli-review
-git -C Metabolic-FLIM checkout --detach a64cd37ced5874f092f75a9e8a5bd5dc36b267e7
+git -C Metabolic-FLIM fetch origin claude/workflow-display-revision
+git -C Metabolic-FLIM checkout --detach 6a7314d3d3e6b8453c221ed578ee6fd554823ff6
 ```
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
@@ -81,7 +83,7 @@ model-free check. For the study’s strict AI modes, install the branch-specific
 dependencies and select the corresponding AI method in the configuration.
 The example has one acquisition in each branch and cannot estimate a treatment contrast.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/a64cd37ced5874f092f75a9e8a5bd5dc36b267e7/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/6a7314d3d3e6b8453c221ed578ee6fd554823ff6/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 
@@ -241,6 +243,25 @@ require the original study fixtures and a separately supplied U-Net. The GUI
 repository contains the tests and omits those inputs. Review incomplete tests
 as well as failures when interpreting a run.
 
+## What the views show (1.1.0-rc2)
+
+- **Preview** and **Manual Segmentation** show the selected sample's input NAD(P)H
+  and FAD amplitude-weighted lifetime maps (`tau_Av_Amp`), unit-checked and converted
+  to ns by the backend, with the colour range of `display.lifetimeRange_ns`. Per-channel
+  photon-count (`Events`) and fitted-intensity (`I_Sum`) images are not displayed. The
+  built-in segmenters receive the NAD(P)H `Events` image; that image is shown only in
+  the backend's legacy overlays (`display.channelIntensityViews = true`), where it is
+  titled as photon counts.
+- **Explore → Results** and **Compare** show the backend's saved overlays: by default
+  the NAD(P)H lifetime map inside the segmented cells with their outlines and, at high
+  resolution, the cell, nucleus, cytoplasm and mitochondrial masks. Each sample's
+  `<sample>_Overlay_display.json` records what an overlay shows.
+- **Explore**, **Spatial Metabolism** and **Publication Figure** omit the per-channel
+  intensity and photon-count columns listed in the run manifest's `reporting` record
+  unless that run set `stats.includeChannelIntensityEndpoints`; QC is shown as status
+  (pass/flagged, data available). Canonical tables and byte-exact exports keep every
+  column. Runs without the record display as before.
+
 ## Verification scope
 
 This repository contains the guided-workspace release candidate. A licensed
@@ -272,7 +293,7 @@ The GUI is MIT licensed; see `LICENSE`. Cite the versioned GUI and the separatel
 versioned CLI using `CITATION.cff`, plus the associated scientific publication when
 available.
 
-Limitations of version 1.1.0-rc1:
+Limitations of version 1.1.0-rc2:
 
 - Live segmentation preview and manual mask editing are disabled until the CLI exposes
   stable preview/edit APIs with provenance and equivalence tests.

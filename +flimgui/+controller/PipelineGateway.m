@@ -17,6 +17,7 @@ classdef PipelineGateway < handle
     properties (SetAccess = private)
         PipelineRoot (1,1) string
         ApiStatus struct
+        OptionalStatus struct
         Capabilities struct
     end
 
@@ -27,6 +28,10 @@ classdef PipelineGateway < handle
             'runFlimAnalysis', 'loadFlimRun', 'getDefaultConfig', ...
             'validateConfiguration', 'loadChannelImages', ...
             'generatePublicationFigure'}
+        % Optional backend functions (December 2026). A backend without
+        % them still negotiates; callers fall back as documented on the
+        % methods that use them.
+        OptionalFunctions (1,:) cell = {'convertLifetimeImageToNanoseconds'}
     end
 
     methods
@@ -38,6 +43,7 @@ classdef PipelineGateway < handle
             end
             obj.PipelineRoot = string(pipelineRoot);
             obj.ApiStatus = obj.scanApiSurface();
+            obj.OptionalStatus = obj.scanFunctions(obj.OptionalFunctions);
             obj.Capabilities = obj.invoke('getFlimPipelineCapabilities', 1);
             if obj.Capabilities.apiMajor ~= 1
                 error('flimgui:incompatiblePipelineApi', ...
@@ -48,6 +54,10 @@ classdef PipelineGateway < handle
 
         function status = scanApiSurface(obj)
             %SCANAPISURFACE Re-check every required function's presence on path.
+            status = obj.scanFunctions(obj.RequiredFunctions);
+        end
+        function status = scanFunctions(obj, names)
+            %SCANFUNCTIONS Presence of each named function under the backend root.
             %   Callable at any time (e.g. from a "Check Pipeline
             %   Compatibility" button) to re-scan after the pipeline
             %   changes underneath a running app.
@@ -55,8 +65,8 @@ classdef PipelineGateway < handle
             cleanup = onCleanup(@() path(incomingPath));
             obj.addScopedBackendPaths();
             status = struct();
-            for i = 1:numel(obj.RequiredFunctions)
-                name = obj.RequiredFunctions{i};
+            for i = 1:numel(names)
+                name = names{i};
                 resolved = which(name);
                 status.(name) = obj.isOwnedPath(resolved);
             end
@@ -64,6 +74,7 @@ classdef PipelineGateway < handle
 
         function refreshApiStatus(obj)
             obj.ApiStatus = obj.scanApiSurface();
+            obj.OptionalStatus = obj.scanFunctions(obj.OptionalFunctions);
         end
 
         function missing = missingFunctions(obj)
@@ -74,7 +85,9 @@ classdef PipelineGateway < handle
 
         function varargout = invoke(obj, fcnName, nargoutRequested, varargin)
             %INVOKE Call the selected backend with exact path restoration.
-            if ~isfield(obj.ApiStatus, fcnName) || ~obj.ApiStatus.(fcnName)
+            available = (isfield(obj.ApiStatus, fcnName) && obj.ApiStatus.(fcnName)) || ...
+                (isfield(obj.OptionalStatus, fcnName) && obj.OptionalStatus.(fcnName));
+            if ~available
                 error('flimgui:pipelineFunctionMissing', ...
                     ['Pipeline function "%s" was not found on the MATLAB path ' ...
                      '(expected under %s/functions). FLIM_Pipeline may have been ' ...
@@ -132,6 +145,21 @@ classdef PipelineGateway < handle
 
         function figHandle = generatePublicationFigure(obj, controlData, treatmentData, stats, varName, varargin)
             figHandle = obj.invoke('generatePublicationFigure', 1, controlData, treatmentData, stats, varName, varargin{:});
+        end
+
+        function [image, unitText] = lifetimeImageInNanoseconds(obj, image)
+            %LIFETIMEIMAGEINNANOSECONDS Backend unit check and conversion of a lifetime map.
+            %   Uses the backend's convertLifetimeImageToNanoseconds(image, 'auto'),
+            %   which converts maps stored in seconds and fails closed on
+            %   ambiguous values. A backend without that function returns the
+            %   map unchanged with unitText 'as stored'.
+            if isfield(obj.OptionalStatus, 'convertLifetimeImageToNanoseconds') && ...
+                    obj.OptionalStatus.convertLifetimeImageToNanoseconds
+                image = obj.invoke('convertLifetimeImageToNanoseconds', 1, image, 'auto');
+                unitText = 'ns';
+            else
+                unitText = 'as stored';
+            end
         end
 
     end
