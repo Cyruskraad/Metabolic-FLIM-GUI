@@ -320,6 +320,48 @@ classdef RunSession < handle
             artifacts = index(keep);
         end
 
+        function artifacts = orderedOverlayArtifacts(obj, label)
+            %ORDEREDOVERLAYARTIFACTS Completed overlays of LABEL, intended figure first.
+            %   The backend (December 2026) writes <sanitizedLabel>_Overlay_display.json
+            %   beside each sample's overlays. Its "overlays" array lists the
+            %   rendered figures in their intended order (the NAD(P)H lifetime
+            %   figure first, then ORR and OMI). Those artifacts come first, in
+            %   that order, followed by the remaining overlays (label masks and
+            %   so on) in manifest order. Without a readable record (older runs)
+            %   the manifest order is returned unchanged. Presentation order only.
+            arguments
+                obj
+                label (1,1) string
+            end
+            artifacts = obj.completedArtifacts("overlay", label);
+            if isempty(artifacts)
+                return;
+            end
+            firstPath = obj.artifactPath(artifacts(1));
+            if isempty(firstPath)
+                return;
+            end
+            folder = fileparts(firstPath);
+            ordered = flimgui.model.RunSession.overlayDisplayOrder(folder, label);
+            if isempty(ordered)
+                return;
+            end
+            names = cell(1, numel(artifacts));
+            for idx = 1:numel(artifacts)
+                [~, name, extension] = fileparts(char(artifacts(idx).file));
+                names{idx} = [name, extension];
+            end
+            order = zeros(1, 0);
+            for k = 1:numel(ordered)
+                hit = find(strcmp(names, ordered{k}), 1, 'first');
+                if ~isempty(hit) && ~ismember(hit, order)
+                    order(end + 1) = hit; %#ok<AGROW>
+                end
+            end
+            rest = setdiff(1:numel(artifacts), order, 'stable');
+            artifacts = artifacts([order, rest]);
+        end
+
         function pathValue = artifactPath(obj, artifact)
             %ARTIFACTPATH Resolve one completed manifest-relative path.
             pathValue = '';
@@ -367,6 +409,42 @@ classdef RunSession < handle
                 value = source.(fieldName);
             else
                 value = fallback;
+            end
+        end
+
+        function files = overlayDisplayOrder(folder, label)
+            %OVERLAYDISPLAYORDER Overlay file names listed by the sample's display record.
+            %   Reads <makeValidName(label)>_Overlay_display.json in FOLDER, or
+            %   failing that the folder's *_Overlay_display.json whose
+            %   sampleLabel is LABEL. Returns {} when no readable record exists.
+            files = {};
+            candidates = {fullfile(folder, [matlab.lang.makeValidName(char(label)), ...
+                '_Overlay_display.json'])};
+            listing = dir(fullfile(folder, '*_Overlay_display.json'));
+            for idx = 1:numel(listing)
+                candidates{end + 1} = fullfile(listing(idx).folder, listing(idx).name); %#ok<AGROW>
+            end
+            for idx = 1:numel(candidates)
+                if ~isfile(candidates{idx})
+                    continue;
+                end
+                try
+                    record = jsondecode(fileread(candidates{idx}));
+                    if idx > 1 && ~(isfield(record, 'sampleLabel') && ...
+                            strcmp(char(string(record.sampleLabel)), char(label)))
+                        continue;
+                    end
+                    entries = record.overlays;
+                    if isstruct(entries)
+                        entries = num2cell(entries);
+                    end
+                    files = cellfun(@(entry) char(string(entry.file)), entries, ...
+                        'UniformOutput', false);
+                    files = reshape(files, 1, []);
+                    return;
+                catch
+                    files = {};
+                end
             end
         end
     end

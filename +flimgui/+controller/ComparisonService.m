@@ -92,8 +92,9 @@ classdef ComparisonService < flimgui.controller.PipelineService
         function suffixes = availableImageSuffixes(obj, label)
             %AVAILABLEIMAGESUFFIXES The "<suffix>" part (e.g. 'ORR.tiff')
             %   of every completed manifest-declared overlay for LABEL.
+            %   Ordered by the sample's display record (lifetime figure first).
             suffixes = {};
-            artifacts = obj.Session.completedArtifacts("overlay", string(label));
+            artifacts = obj.Session.orderedOverlayArtifacts(string(label));
             for idx = 1:numel(artifacts)
                 suffix = obj.overlaySuffix(artifacts(idx), label);
                 if ~isempty(suffix)
@@ -107,7 +108,7 @@ classdef ComparisonService < flimgui.controller.PipelineService
             %LOADIMAGE Loads a completed manifest-declared overlay for
             %   LABEL and SUFFIX, or [] if it is unavailable/unreadable.
             img = [];
-            artifacts = obj.Session.completedArtifacts("overlay", string(label));
+            artifacts = obj.Session.orderedOverlayArtifacts(string(label));
             for idx = 1:numel(artifacts)
                 artifact = artifacts(idx);
                 if ~strcmp(obj.overlaySuffix(artifact, label), suffix)

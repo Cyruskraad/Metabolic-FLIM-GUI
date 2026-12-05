@@ -565,18 +565,13 @@ classdef ResultsTab < handle
         end
 
         function artifacts = imageArtifacts(obj, sampleLabel)
+            % Completed overlays of the sample, ordered by its display record
+            % so the lifetime figure is the default selection.
             artifacts = struct([]);
-            index = obj.Session.ArtifactIndex;
-            if isempty(index)
+            if isempty(obj.Session.ArtifactIndex)
                 return;
             end
-            keep = false(size(index));
-            for idx = 1:numel(index)
-                keep(idx) = strcmp(char(obj.fieldOr(index(idx), 'state', '')), 'completed') && ...
-                    strcmp(char(obj.fieldOr(index(idx), 'kind', '')), 'overlay') && ...
-                    strcmp(char(obj.fieldOr(index(idx), 'sampleLabel', '')), char(sampleLabel));
-            end
-            artifacts = index(keep);
+            artifacts = obj.Session.orderedOverlayArtifacts(string(sampleLabel));
         end
 
         function toggleComparison(obj)

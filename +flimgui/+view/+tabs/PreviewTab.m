@@ -171,7 +171,8 @@ classdef PreviewTab < handle
                     'result is stale. Run the full pipeline again.']);
                 return;
             end
-            artifacts = obj.Session.completedArtifacts("overlay", string(label));
+            % The sample's display record puts the lifetime figure first.
+            artifacts = obj.Session.orderedOverlayArtifacts(string(label));
             if isempty(artifacts)
                 obj.Status.setError(['No canonical saved overlay is available for this sample. ' ...
                     'Run the full pipeline with config.output.saveOverlays=true.']);

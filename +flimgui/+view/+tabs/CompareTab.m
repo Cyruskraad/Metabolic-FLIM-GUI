@@ -208,7 +208,8 @@ classdef CompareTab < handle
                 if isempty(label) || startsWith(label, '(')
                     continue;
                 end
-                suffixes = union(suffixes, obj.ComparisonService.availableImageSuffixes(label));
+                % Stable: keep the display-record order (lifetime figure first).
+                suffixes = union(suffixes, obj.ComparisonService.availableImageSuffixes(label), 'stable');
             end
         end
 
