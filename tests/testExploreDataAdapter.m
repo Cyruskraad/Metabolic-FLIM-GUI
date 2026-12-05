@@ -65,8 +65,9 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
             legacy = testCase.lowResResult();
             session.bindLoadedRun(legacy);
             testCase.verifyEmpty(session.hiddenChannelIntensityColumns());
-            rows = flimgui.model.ExploreDataAdapter(session).metricRows( ...
-                flimgui.model.ExploreDataAdapter(session).objectsForSample("Sample_A"));
+            legacyAdapter = flimgui.model.ExploreDataAdapter(session);
+            legacyObjects = legacyAdapter.objectsForSample("Sample_A");
+            rows = legacyAdapter.metricRows(legacyObjects(1, :));
             testCase.verifyTrue(any(strcmp(rows(:, 1), 'NADH_Intensity_au')));
         end
 
