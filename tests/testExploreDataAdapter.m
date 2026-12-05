@@ -71,6 +71,19 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
             testCase.verifyTrue(any(strcmp(rows(:, 1), 'NADH_Intensity_au')));
         end
 
+        function testUnitsForRatioOfSumsAndNanosecondColumns(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            result.mainTable.ORR_RatioOfSums = {[2.5, 3.5]};
+            result.mainTable.NADH_Lifetime_Avg_Cyto_ns = {[0.98, 1.01]};
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Sample_A");
+            rows = adapter.metricRows(objects(1, :));
+            testCase.verifyEqual(rows{strcmp(rows(:, 1), 'ORR_RatioOfSums'), 3}, 'dimensionless');
+            testCase.verifyEqual(rows{strcmp(rows(:, 1), 'NADH_Lifetime_Avg_Cyto_ns'), 3}, 'ns');
+        end
+
         function testHighResRowsPassThroughWithoutNumericalChange(testCase)
             session = flimgui.model.RunSession();
             cellNetworkTable = table( ...
