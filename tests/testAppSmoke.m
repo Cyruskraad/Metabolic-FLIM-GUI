@@ -120,6 +120,12 @@ classdef testAppSmoke < matlab.uitest.TestCase
             end
             testCase.verifyEqual(copyAction.Parent, actionsMenu);
             testCase.verifyEqual(char(copyAction.Enable), 'off');
+            singleCellAction = findobj(testCase.App.Figure, 'Tag', 'ExploreExportSingleCellTable');
+            testCase.verifyNumElements(singleCellAction, 1);
+            if ~isempty(singleCellAction)
+                testCase.verifyEqual(singleCellAction.Parent, actionsMenu);
+                testCase.verifyEqual(char(singleCellAction.Enable), 'off');
+            end
 
             publicationTab = testCase.App.getTab('Publication Figure');
             generateButton = findobj(publicationTab, 'Type', 'uibutton', ...

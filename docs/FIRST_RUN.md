@@ -31,7 +31,8 @@ launchFlimGui();
    is not a completed analysis.
 5. In **Explore**, inspect canonical artifacts. Request image comparison or the
    Cell/QC/Provenance/Artifacts/Log drawers as needed. Use **Actions → Copy canonical
-   table…** for an exact artifact plus manifest sidecar.
+   table…** for an exact artifact plus manifest sidecar, or **Actions → Export
+   single-cell table…** for the run's one-row-per-cell CSV with its data dictionary.
 
 ## Visual orientation
 

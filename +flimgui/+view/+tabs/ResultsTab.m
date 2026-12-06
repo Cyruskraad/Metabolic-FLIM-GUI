@@ -30,6 +30,7 @@ classdef ResultsTab < handle
         ArtifactSelector
         CompareButton
         CopyButton
+        SingleCellButton
         ActionsMenu
         Status
 
@@ -222,6 +223,17 @@ classdef ResultsTab < handle
             else
                 obj.CopyButton = actions(1);
                 obj.CopyButton.MenuSelectedFcn = @(~, ~) obj.onCopyCanonicalArtifact();
+            end
+            exports = findobj(obj.ActionsMenu, 'Type', 'uimenu', ...
+                'Tag', 'ExploreExportSingleCellTable');
+            if isempty(exports)
+                obj.SingleCellButton = uimenu(obj.ActionsMenu, ...
+                    'Text', 'Export single-cell table...', 'Enable', 'off', ...
+                    'Tag', 'ExploreExportSingleCellTable', ...
+                    'MenuSelectedFcn', @(~, ~) obj.onExportSingleCellTable());
+            else
+                obj.SingleCellButton = exports(1);
+                obj.SingleCellButton.MenuSelectedFcn = @(~, ~) obj.onExportSingleCellTable();
             end
         end
 
@@ -451,15 +463,25 @@ classdef ResultsTab < handle
                 obj.AvailabilityLabel.Tooltip = ['Displayed values are from the last completed run. ' ...
                     'The editable draft has changed; rerun before interpretation or export.'];
                 obj.CopyButton.Enable = 'off';
+                obj.setSingleCellExportEnabled(false);
             elseif obj.Session.RunStatus == "completed"
                 obj.AvailabilityLabel.Text = sprintf('Sample: %s', char(obj.SelectedSample));
                 obj.AvailabilityLabel.Tooltip = sprintf('Canonical run output folder:\n%s', outputRoot);
                 obj.CopyButton.Enable = obj.onOff(obj.hasCopyableCanonicalTable());
+                obj.setSingleCellExportEnabled(obj.ExportService.hasSingleCellTable());
             else
                 obj.AvailabilityLabel.Text = sprintf('Canonical run state: %s', char(obj.Session.RunStatus));
                 obj.AvailabilityLabel.Tooltip = sprintf('Canonical run output folder:\n%s', outputRoot);
                 obj.CopyButton.Enable = 'off';
+                obj.setSingleCellExportEnabled(false);
             end
+        end
+
+        function setSingleCellExportEnabled(obj, enabled)
+            if isempty(obj.SingleCellButton) || ~isvalid(obj.SingleCellButton)
+                return;
+            end
+            obj.SingleCellButton.Enable = obj.onOff(enabled);
         end
 
         function value = hasCopyableCanonicalTable(obj)
@@ -921,6 +943,37 @@ classdef ResultsTab < handle
             catch ME
                 obj.setTransientStatus('error', 'Canonical copy failed', ME.message);
                 obj.Session.log('error', 'Canonical artifact copy failed: %s', ME.message);
+            end
+        end
+
+        function onExportSingleCellTable(obj)
+            %ONEXPORTSINGLECELLTABLE Copy SingleCellTable.csv, its data
+            % dictionary and the run manifest, byte for byte, for analysis
+            % in other software. The Workbench writes no table of its own.
+            if obj.Session.ResultsStale || obj.Session.RunStatus ~= "completed"
+                obj.setTransientStatus('error', 'Single-cell export blocked', ...
+                    'Export is available only for the currently displayed completed, non-stale CLI run.');
+                return;
+            end
+            if ~obj.ExportService.hasSingleCellTable()
+                obj.setTransientStatus('error', 'No single-cell table', ...
+                    ['This run did not write SingleCellTable.csv. Runs from backend ' ...
+                     'versions before December 2026 do not have one; rerun to create it.']);
+                return;
+            end
+            try
+                [file, path] = uiputfile({'*.csv', 'Single-cell table (CSV)'}, ...
+                    'Export Single-Cell Table As', 'SingleCellTable.csv');
+                if isequal(file, 0)
+                    return;
+                end
+                receipt = obj.ExportService.copySingleCellTable(fullfile(path, file));
+                obj.clearTransientStatus();
+                obj.Session.log('info', 'Single-cell table exported: %s (dictionary %s)', ...
+                    receipt.artifactPath, receipt.dictionaryPath);
+            catch ME
+                obj.setTransientStatus('error', 'Single-cell export failed', ME.message);
+                obj.Session.log('error', 'Single-cell table export failed: %s', ME.message);
             end
         end
 

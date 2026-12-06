@@ -90,6 +90,46 @@ classdef testCanonicalExportService < matlab.unittest.TestCase
                 'flimgui:canonicalExportExists');
         end
 
+        function testCopiesSingleCellTableWithDictionaryAndManifest(testCase)
+            testCase.addSingleCellArtifacts();
+            testCase.verifyTrue(testCase.Service.hasSingleCellTable());
+            destination = fullfile(testCase.DestinationRoot, 'Cells.csv');
+            receipt = testCase.Service.copySingleCellTable(destination);
+
+            testCase.verifyEqual(fileread(destination), ...
+                fileread(fullfile(testCase.SourceRoot, 'SingleCellTable.csv')));
+            testCase.verifyEqual(receipt.dictionaryPath, ...
+                fullfile(testCase.DestinationRoot, 'Cells_dictionary.csv'));
+            testCase.verifyEqual(fileread(receipt.dictionaryPath), ...
+                fileread(fullfile(testCase.SourceRoot, 'SingleCellTable_dictionary.csv')));
+            testCase.verifyEqual(fileread(receipt.manifestPath), ...
+                fileread(fullfile(testCase.SourceRoot, 'RunManifest.json')));
+            testCase.verifyEqual(receipt.artifactId, 'SingleCellTable_csv');
+        end
+
+        function testSingleCellExportWritesNothingWhenADestinationExists(testCase)
+            testCase.addSingleCellArtifacts();
+            destination = fullfile(testCase.DestinationRoot, 'Cells.csv');
+            dictionary = fullfile(testCase.DestinationRoot, 'Cells_dictionary.csv');
+            fileId = fopen(dictionary, 'w');
+            fclose(fileId);
+            testCase.verifyError( ...
+                @() testCase.Service.copySingleCellTable(destination), ...
+                'flimgui:canonicalExportExists');
+            testCase.verifyFalse(isfile(destination));
+            testCase.verifyFalse(isfile(fullfile(testCase.DestinationRoot, 'Cells_RunManifest.json')));
+        end
+
+        function testRunWithoutSingleCellTableReportsUnavailable(testCase)
+            testCase.verifyFalse(testCase.Service.hasSingleCellTable());
+            testCase.verifyError( ...
+                @() testCase.Service.copySingleCellTable(fullfile(testCase.DestinationRoot, 'Cells.csv')), ...
+                'flimgui:canonicalArtifactUnavailable');
+            testCase.addSingleCellArtifacts();
+            testCase.Session.ResultsStale = true;
+            testCase.verifyFalse(testCase.Service.hasSingleCellTable());
+        end
+
         function testRejectsStaleOrFailedDisplayedRun(testCase)
             destination = fullfile(testCase.DestinationRoot, 'MyResults.mat');
             testCase.Session.ResultsStale = true;
@@ -104,4 +144,28 @@ classdef testCanonicalExportService < matlab.unittest.TestCase
                 'flimgui:canonicalRunUnavailable');
         end
     end
+
+    methods (Access = private)
+        function addSingleCellArtifacts(testCase)
+            % Files and manifest entries as the backend writes them: the
+            % table and dictionary are indexed as ordinary produced files.
+            writeText(fullfile(testCase.SourceRoot, 'SingleCellTable.csv'), ...
+                sprintf('cell_id,image_name,ORR\nF1_cell1,F1,2.5\n'));
+            writeText(fullfile(testCase.SourceRoot, 'SingleCellTable_dictionary.csv'), ...
+                sprintf('column,role,unit,definition\nORR,measurement,dimensionless,"Mean of I_N/I_F, pixelwise."\n'));
+            entries = testCase.Session.Manifest.artifacts;
+            entries(2) = struct('id', 'SingleCellTable_csv', 'file', 'SingleCellTable.csv', ...
+                'variable', '', 'required', false, 'state', 'completed', 'reason', '');
+            entries(3) = struct('id', 'SingleCellTable_dictionary_csv', ...
+                'file', 'SingleCellTable_dictionary.csv', 'variable', '', ...
+                'required', false, 'state', 'completed', 'reason', '');
+            testCase.Session.Manifest.artifacts = entries;
+        end
+    end
+end
+
+function writeText(path, text)
+fileId = fopen(path, 'w');
+cleaner = onCleanup(@() fclose(fileId)); %#ok<NASGU>
+fwrite(fileId, text, 'char');
 end

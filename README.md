@@ -36,7 +36,7 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin claude/workflow-display-revision
-git -C Metabolic-FLIM checkout --detach 4d7bea352003d94d8622653b8629cc038372aad1
+git -C Metabolic-FLIM checkout --detach bda70764ab8f194b9122ea79ca572c9d04a2d464
 ```
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
@@ -95,7 +95,7 @@ contrast. The synthetic datasets in the backend's
 `src/SyntheticDataGenerator/examples/` run the same way without private data or
 trained weights.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/4d7bea352003d94d8622653b8629cc038372aad1/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/bda70764ab8f194b9122ea79ca572c9d04a2d464/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 
@@ -146,8 +146,11 @@ mandatory wizard.
 6. In **Explore**, inspect one saved image and request comparison or the compact
    Cell, QC, Provenance, Artifacts, and Log drawers as needed. Raw preview is
    inspection-only. **Actions → Copy canonical table…** copies the exact CLI `.mat`
-   artifact with its `RunManifest.json` sidecar; the GUI never rebuilds display data into a new
-   scientific export.
+   artifact with its `RunManifest.json` sidecar. **Actions → Export single-cell
+   table…** copies the run's `SingleCellTable.csv` (one row per cell, for R, Python,
+   spreadsheets or table-based single-cell FLIM tools) with its data dictionary and
+   manifest; it is available for runs from backend `bda7076` or later. The GUI never
+   rebuilds display data into a new scientific export.
 
 **Preview** and **Manual Segmentation** are intentionally read-only in this release.
 They show the input NAD(P)H and FAD lifetime maps and canonical saved overlays; manual scientific editing

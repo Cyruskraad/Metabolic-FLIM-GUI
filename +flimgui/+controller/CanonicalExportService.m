@@ -4,6 +4,11 @@ classdef CanonicalExportService < handle
     %   resolves a completed entry from the CLI manifest, copies that file
     %   byte-for-byte, and places the exact RunManifest.json beside it.
 
+    properties (Constant, Access = private)
+        SingleCellTableFile = 'SingleCellTable.csv'
+        SingleCellDictionaryFile = 'SingleCellTable_dictionary.csv'
+    end
+
     properties (Access = private)
         Session
     end
@@ -44,13 +49,90 @@ classdef CanonicalExportService < handle
         end
 
         function receipt = copyArtifact(obj, artifactId, destinationPath)
+            canonicalSource = obj.resolveSource(artifactId);
+            [destinationPath, destinationFolder, destinationStem] = ...
+                obj.resolveDestination(destinationPath);
+            manifestDestination = fullfile(destinationFolder, ...
+                [destinationStem, '_RunManifest.json']);
+            if isfile(destinationPath) || isfile(manifestDestination)
+                error('flimgui:canonicalExportExists', ...
+                    'The destination artifact or manifest sidecar already exists. Choose a new name.');
+            end
+
+            manifestSource = obj.manifestSource();
+            obj.copyOrFail(canonicalSource, destinationPath, {}, ...
+                'Could not copy the canonical artifact: %s');
+            obj.copyOrFail(manifestSource, manifestDestination, {destinationPath}, ...
+                'Could not copy the manifest sidecar: %s');
+
+            receipt = struct( ...
+                'artifactId', char(string(artifactId)), ...
+                'sourcePath', canonicalSource, ...
+                'artifactPath', destinationPath, ...
+                'manifestPath', manifestDestination);
+        end
+
+        function value = hasSingleCellTable(obj)
+            %HASSINGLECELLTABLE True when the displayed completed run lists
+            % SingleCellTable.csv and its dictionary as completed artifacts.
+            value = false;
+            try
+                obj.artifactIdForFile(obj.SingleCellTableFile);
+                obj.artifactIdForFile(obj.SingleCellDictionaryFile);
+                value = true;
+            catch
+            end
+        end
+
+        function receipt = copySingleCellTable(obj, destinationPath)
+            %COPYSINGLECELLTABLE Copy the single-cell table with its
+            % dictionary and manifest. The table goes to DESTINATIONPATH,
+            % the dictionary to <stem>_dictionary.csv and RunManifest.json
+            % to <stem>_RunManifest.json beside it, each byte for byte.
+            % Nothing is written unless all three destinations are free.
+            tableId = obj.artifactIdForFile(obj.SingleCellTableFile);
+            dictionaryId = obj.artifactIdForFile(obj.SingleCellDictionaryFile);
+            tableSource = obj.resolveSource(tableId);
+            dictionarySource = obj.resolveSource(dictionaryId);
+            [destinationPath, destinationFolder, destinationStem] = ...
+                obj.resolveDestination(destinationPath);
+            dictionaryDestination = fullfile(destinationFolder, ...
+                [destinationStem, '_dictionary.csv']);
+            manifestDestination = fullfile(destinationFolder, ...
+                [destinationStem, '_RunManifest.json']);
+            if isfile(destinationPath) || isfile(dictionaryDestination) || ...
+                    isfile(manifestDestination)
+                error('flimgui:canonicalExportExists', ...
+                    ['The destination table, dictionary or manifest sidecar already ' ...
+                     'exists. Choose a new name.']);
+            end
+
+            manifestSource = obj.manifestSource();
+            obj.copyOrFail(tableSource, destinationPath, {}, ...
+                'Could not copy the single-cell table: %s');
+            obj.copyOrFail(dictionarySource, dictionaryDestination, {destinationPath}, ...
+                'Could not copy the data dictionary: %s');
+            obj.copyOrFail(manifestSource, manifestDestination, ...
+                {destinationPath, dictionaryDestination}, ...
+                'Could not copy the manifest sidecar: %s');
+
+            receipt = struct( ...
+                'artifactId', tableId, ...
+                'sourcePath', tableSource, ...
+                'artifactPath', destinationPath, ...
+                'dictionaryPath', dictionaryDestination, ...
+                'manifestPath', manifestDestination);
+        end
+    end
+
+    methods (Access = private)
+        function canonicalSource = resolveSource(obj, artifactId)
             artifact = obj.artifactInfo(artifactId);
             sourceRoot = char(obj.Session.OutputRoot);
             if isempty(sourceRoot) || ~isfolder(sourceRoot)
                 error('flimgui:canonicalRunUnavailable', ...
                     'The canonical run output folder is unavailable.');
             end
-
             relativePath = char(artifact.file);
             sourcePath = fullfile(sourceRoot, relativePath);
             canonicalRoot = obj.canonicalPath(sourceRoot);
@@ -59,7 +141,38 @@ classdef CanonicalExportService < handle
                 error('flimgui:unsafeCanonicalArtifactPath', ...
                     'The manifest artifact path is missing or escapes the run folder: %s', relativePath);
             end
+        end
 
+        function manifestPath = manifestSource(obj)
+            manifestPath = fullfile(char(obj.Session.OutputRoot), 'RunManifest.json');
+            if ~isfile(manifestPath)
+                error('flimgui:canonicalRunUnavailable', ...
+                    'RunManifest.json is missing from the canonical run folder.');
+            end
+        end
+
+        function artifactId = artifactIdForFile(obj, fileName)
+            % The backend indexes SingleCellTable.csv and its dictionary as
+            % ordinary produced files; look them up by file name rather than
+            % by a derived identifier.
+            manifest = obj.Session.Manifest;
+            artifactId = '';
+            if isstruct(manifest) && isfield(manifest, 'artifacts') && ~isempty(manifest.artifacts)
+                files = arrayfun(@(entry) string(obj.fieldOr(entry, 'file', '')), manifest.artifacts);
+                index = find(files == string(fileName), 1, 'first');
+                if ~isempty(index)
+                    artifactId = char(string(obj.fieldOr(manifest.artifacts(index), 'id', '')));
+                end
+            end
+            if isempty(artifactId)
+                artifactId = fileName;
+            end
+            obj.artifactInfo(artifactId);
+        end
+    end
+
+    methods (Static, Access = private)
+        function [destinationPath, destinationFolder, destinationStem] = resolveDestination(destinationPath)
             destinationPath = char(string(destinationPath));
             destinationFolder = fileparts(destinationPath);
             if isempty(destinationFolder)
@@ -71,39 +184,20 @@ classdef CanonicalExportService < handle
                     'The selected destination folder does not exist: %s', destinationFolder);
             end
             [~, destinationStem] = fileparts(destinationPath);
-            manifestDestination = fullfile(destinationFolder, ...
-                [destinationStem, '_RunManifest.json']);
-            if isfile(destinationPath) || isfile(manifestDestination)
-                error('flimgui:canonicalExportExists', ...
-                    'The destination artifact or manifest sidecar already exists. Choose a new name.');
-            end
-
-            manifestSource = fullfile(sourceRoot, 'RunManifest.json');
-            if ~isfile(manifestSource)
-                error('flimgui:canonicalRunUnavailable', ...
-                    'RunManifest.json is missing from the canonical run folder.');
-            end
-            [artifactCopied, artifactMessage] = copyfile(canonicalSource, destinationPath);
-            if ~artifactCopied
-                error('flimgui:canonicalExportFailed', ...
-                    'Could not copy the canonical artifact: %s', artifactMessage);
-            end
-            [manifestCopied, manifestMessage] = copyfile(manifestSource, manifestDestination);
-            if ~manifestCopied
-                delete(destinationPath);
-                error('flimgui:canonicalExportFailed', ...
-                    'Could not copy the manifest sidecar: %s', manifestMessage);
-            end
-
-            receipt = struct( ...
-                'artifactId', char(string(artifactId)), ...
-                'sourcePath', canonicalSource, ...
-                'artifactPath', destinationPath, ...
-                'manifestPath', manifestDestination);
         end
-    end
 
-    methods (Static, Access = private)
+        function copyOrFail(sourcePath, destinationPath, rollbackPaths, messageFormat)
+            [copied, message] = copyfile(sourcePath, destinationPath);
+            if ~copied
+                for idx = 1:numel(rollbackPaths)
+                    if isfile(rollbackPaths{idx})
+                        delete(rollbackPaths{idx});
+                    end
+                end
+                error('flimgui:canonicalExportFailed', messageFormat, message);
+            end
+        end
+
         function pathValue = canonicalPath(pathValue)
             pathValue = char(java.io.File(char(pathValue)).getCanonicalPath());
         end

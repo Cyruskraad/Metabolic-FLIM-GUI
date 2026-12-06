@@ -24,7 +24,11 @@
   data are absent, as the other data-dependent tests do.
 - The gateway negotiates one optional backend function,
   `convertLifetimeImageToNanoseconds`; backends without it still connect.
-- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`4d7bea3`).
+- Explore → Actions → Export single-cell table… copies the run's
+  `SingleCellTable.csv` (one row per cell) with its data dictionary and manifest,
+  byte for byte, for analysis in other software. Enabled for completed, non-stale
+  runs that list the table (backend `bda7076` or later).
+- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`bda7076`).
 
 ## 1.1.0-rc1 — 2026-09-12
 
