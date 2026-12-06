@@ -252,7 +252,9 @@ classdef ExploreDataAdapter < handle
                     return;
                 end
                 columns = {'cell_id', 'image_name', 'mask_label', 'mask_path'};
-                options = detectImportOptions(source, 'TextType', 'string', ...
+                % This artifact is CSV. Auto-detection can mistake underscores
+                % for delimiters when a run contains only one cell.
+                options = detectImportOptions(source, 'Delimiter', ',', 'TextType', 'string', ...
                     'VariableNamingRule', 'preserve');
                 if ~all(ismember(columns, options.VariableNames))
                     return;
