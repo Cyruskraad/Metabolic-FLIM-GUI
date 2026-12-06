@@ -289,7 +289,7 @@ as well as failures when interpreting a run.
 
 December 2026, MATLAB R2025b Update 4 on macOS (Apple M3 Max), GUI `3b60fef` and
 later test-only changes, backend `6a7314d`, `df77a8d`, `6ed4ba4` and (fresh-clone
-repeat, 6 December) `4b46c45`:
+repeats, 6 December) `4b46c45` and `4d7bea3`:
 
 - GUI suite in `-batch` (45 files, 239 tests): 217 passed, 0 real-defect failures;
   the remaining tests need the original study datasets, which are not distributed,
