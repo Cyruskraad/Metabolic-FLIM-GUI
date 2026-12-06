@@ -201,6 +201,37 @@ classdef testExploreWorkspace < matlab.uitest.TestCase
             end
         end
 
+        function testCellMaskTraceUsesBoundedLeftAlignedValuesAndFullTooltip(testCase)
+            runRoot = tempname;
+            mkdir(runRoot);
+            testCase.addTeardown(@() rmdir(runRoot, 's'));
+            relativePath = "Image_A/very_long_recorded_cell_label_mask_path.tif";
+            cells = table("Cell_1", "Image_A", 7, relativePath, ...
+                'VariableNames', {'cell_id', 'image_name', 'mask_label', 'mask_path'});
+            writetable(cells, fullfile(runRoot, 'SingleCellTable.csv'));
+            [fig, parent, session, ~] = testCase.makeActivatedResultsController();
+            testCase.addTeardown(@() testExploreWorkspace.deleteIfValid(fig));
+            result = testCase.highResResult();
+            result.outputRoot = runRoot;
+            artifact = result.manifest.artifacts(1);
+            artifact.id = 'singleCellTable';
+            artifact.file = 'SingleCellTable.csv';
+            result.manifest.artifacts(end + 1) = artifact;
+            session.bindLoadedRun(result);
+            testCase.settleUi();
+
+            identity = findobj(parent, 'Tag', 'ExploreIdentityTable');
+
+            testCase.verifyEqual(identity.ColumnWidth, {140, 175});
+            styles = identity.StyleConfigurations;
+            testCase.verifyEqual(char(styles.Target(1)), 'column');
+            testCase.verifyEqual(styles.TargetIndex{1}, 2);
+            style = styles.Style(1);
+            testCase.verifyEqual(char(style.HorizontalAlignment), 'left');
+            testCase.verifyEqual(identity.Data{strcmp(identity.Data(:, 1), 'Mask label'), 2}, 7);
+            testCase.verifySubstring(identity.Tooltip, char(relativePath));
+        end
+
         function testUnreadableArtifactStaysVisibleAndLogged(testCase)
             % Break caught: a missing or corrupt saved image briefly shows an
             % error, then a sample change or refresh replaces it with false

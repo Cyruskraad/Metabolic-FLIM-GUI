@@ -336,6 +336,9 @@ classdef ResultsTab < handle
                     'Not recorded also covers older runs and missing references.'], ...
                 'Tag', 'ExploreIdentityTable');
             obj.IdentityTable.Layout.Row = 2;
+            % Long paths must not push right-aligned numeric labels out of view.
+            obj.IdentityTable.ColumnWidth = {140, 175};
+            addStyle(obj.IdentityTable, uistyle('HorizontalAlignment', 'left'), 'column', 2);
             metricLabel = uilabel(layout, 'Text', 'Exact canonical metrics and units', ...
                 'FontWeight', 'bold', 'FontColor', theme.Color.TextSecondary);
             metricLabel.Layout.Row = 3;
@@ -672,6 +675,7 @@ classdef ResultsTab < handle
                 obj.NextButton.Enable = 'off';
                 obj.IdentityTable.Data = obj.Adapter.identityRows( ...
                     obj.SelectedSample, table(), 0, 0);
+                obj.IdentityTable.Tooltip = 'No cell selected.';
                 obj.MetricTable.Data = {};
                 obj.QcTable.Data = {'Canonical QC flag', 'No canonical object rows'};
                 return;
@@ -680,8 +684,14 @@ classdef ResultsTab < handle
             obj.PreviousButton.Enable = obj.onOff(obj.ObjectIndex > 1);
             obj.NextButton.Enable = obj.onOff(obj.ObjectIndex < count);
             row = obj.SelectedObjects(obj.ObjectIndex, :);
-            obj.IdentityTable.Data = obj.Adapter.identityRows( ...
+            identityRows = obj.Adapter.identityRows( ...
                 obj.SelectedSample, row, obj.ObjectIndex, count);
+            obj.IdentityTable.Data = identityRows;
+            maskPathRow = find(strcmp(identityRows(:, 1), 'Mask path (run-relative)'), 1);
+            if ~isempty(maskPathRow)
+                obj.IdentityTable.Tooltip = sprintf('Mask path relative to the original run folder:\n%s', ...
+                    char(string(identityRows{maskPathRow, 2})));
+            end
             obj.MetricTable.Data = obj.Adapter.metricRows(row);
             obj.QcTable.Data = obj.Adapter.qcRows(obj.SelectedSample, obj.ObjectIndex);
             obj.ProvenanceTable.Data = obj.Adapter.provenanceRows();
@@ -692,6 +702,7 @@ classdef ResultsTab < handle
             obj.PreviousButton.Enable = 'off';
             obj.NextButton.Enable = 'off';
             obj.IdentityTable.Data = {};
+            obj.IdentityTable.Tooltip = 'No cell selected.';
             obj.MetricTable.Data = {};
             obj.QcTable.Data = {};
             obj.ProvenanceTable.Data = {};
