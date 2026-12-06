@@ -40,7 +40,7 @@ classdef DatasetTab < handle
                 'Tooltip', 'Absolute path to the folder containing the NADH/FAD dataset root.');
             uibutton(pickerRow, 'Text', 'Browse...', 'Tooltip', 'Open a folder picker.', ...
                 'ButtonPushedFcn', @(~, ~) obj.onBrowse());
-            uibutton(pickerRow, 'Text', 'Discover && Validate', 'FontWeight', 'bold', ...
+            uibutton(pickerRow, 'Text', 'Discover & Validate', 'FontWeight', 'bold', ...
                 'Tag', 'DiscoverValidateButton', ...
                 'Tooltip', ['Scan the folder, detect pixel scale/resolution branch, ' ...
                     'and validate every sample against the current Config.'], ...
@@ -51,7 +51,7 @@ classdef DatasetTab < handle
             obj.Status.setIdle('No dataset validated yet.');
 
             obj.ResultsTextArea = uitextarea(outer, 'Editable', 'off', ...
-                'Value', {'Choose a dataset root and click "Discover && Validate".'});
+                'Value', {'Choose a dataset root and click "Discover & Validate".'});
             obj.ResultsTextArea.Layout.Row = 4;
             preview = uibutton(outer, 'Text', 'Preview raw data', 'Tag', 'PrepareRawPreview', ...
                 'ButtonPushedFcn', @(~,~) obj.onPreview());
@@ -113,7 +113,7 @@ classdef DatasetTab < handle
             if ~isvalid(obj.Parent) || obj.Session.DatasetSelectionDirty, return; end
             obj.RootField.Value = char(obj.Session.DatasetRoot);
             if isempty(obj.Session.Dataset)
-                obj.ResultsTextArea.Value = {'Choose a dataset root and click "Discover && Validate".'};
+                obj.ResultsTextArea.Value = {'Choose a dataset root and click "Discover & Validate".'};
                 obj.Status.setIdle('No dataset validated yet.');
             end
         end

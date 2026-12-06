@@ -16,8 +16,9 @@ launchFlimGui();
 2. In **Dataset**, enter the dataset root and press **Discover & Validate** before
    editing settings; a typed path is registered only by this button. (A
    high-resolution dataset with the default U-Net route cannot be validated until
-   the U-Net folder, or **classical** segmentation, and the dataset root are set in
-   **Essential settings** and applied.) Edit the complete unapplied configuration in
+   the dataset root and either **classical** segmentation (Essential settings) or
+   the U-Net folder, `segmentationDependencyDir` (Advanced settings or
+   Capabilities), are set and applied.) Edit the complete unapplied configuration in
    **Essential settings** or searchable **Advanced settings**. Search and navigation do
    not apply settings or reset defaults; Advanced tooltips identify exact CLI paths.
 3. Press **Apply settings**, then **Review applied settings**. Apply uses CLI

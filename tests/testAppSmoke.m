@@ -81,7 +81,7 @@ classdef testAppSmoke < matlab.uitest.TestCase
 
             editFields = findobj(datasetTab, 'Type', 'uieditfield');
             testCase.type(editFields(1), root);
-            validateBtn = findobj(datasetTab, 'Type', 'uibutton', 'Text', 'Discover && Validate');
+            validateBtn = findobj(datasetTab, 'Type', 'uibutton', 'Text', 'Discover & Validate');
             testCase.press(validateBtn);
 
             testCase.verifyEqual(numel(testCase.App.Session.Dataset.labels), 48);

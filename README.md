@@ -36,7 +36,7 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin claude/workflow-display-revision
-git -C Metabolic-FLIM checkout --detach 6ed4ba493cd61055b6f2edf3dfd02306a618a554
+git -C Metabolic-FLIM checkout --detach 4d7bea352003d94d8622653b8629cc038372aad1
 ```
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
@@ -73,9 +73,9 @@ Start with the low-resolution example in the pinned backend checkout:
    `src/FLIM_Pipeline/examples/private_figure_example_dataset/lowres` (as an absolute
    path inside the backend repository) and press **Discover & Validate**. Do this
    before editing settings: a typed path is registered only by this button.
-2. In **Essential settings**, choose **classical** low-resolution segmentation for an
-   installation check on a system without Cellpose, and an empty, writable output
-   folder outside the example dataset. Press **Apply settings**.
+2. In **Essential settings**, set **Large_FOV segmentation** to **classical** for an
+   installation check on a system without Cellpose, and choose an empty, writable
+   output folder outside the example dataset. Press **Apply settings**.
 3. Press **Review applied settings** to see the backend preflight, then **Continue to
    Run** and **Run Full Pipeline**. Open **Explore** after completion to inspect the
    artifacts and keep the generated `RunManifest.json`.
@@ -84,16 +84,18 @@ To exercise the high-resolution branch, start a separate run with
 `src/FLIM_Pipeline/examples/private_figure_example_dataset/highres_50P_18h` and its
 own output folder. The default high-resolution route needs the U-Net dependency, so
 validating this dataset with default settings stops with a message asking for it.
-First set, in **Essential settings**, the dataset root, **classical** high-resolution
-segmentation (a model-free check; it returns whole-cell masks only) or the U-Net
-folder (`segmentationDependencyDir`), and the output folder; press **Apply
-settings**, then **Discover & Validate** in **Dataset**, and continue as above.
+First set, in **Essential settings**, the dataset root, the output folder and
+**classical** high-resolution segmentation (a model-free check that returns
+whole-cell masks only); for the U-Net instead, set its folder
+(`segmentationDependencyDir`) in **Advanced settings** or **Capabilities**. Press
+**Apply settings**, then **Discover & Validate** in **Dataset**, and continue as
+above.
 The example has one acquisition in each branch and cannot estimate a treatment
 contrast. The synthetic datasets in the backend's
 `src/SyntheticDataGenerator/examples/` run the same way without private data or
 trained weights.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/6ed4ba493cd61055b6f2edf3dfd02306a618a554/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/4d7bea352003d94d8622653b8629cc038372aad1/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 
@@ -286,7 +288,8 @@ as well as failures when interpreting a run.
 ## Verification scope
 
 December 2026, MATLAB R2025b Update 4 on macOS (Apple M3 Max), GUI `3b60fef` and
-later test-only changes, backend `6a7314d`, `df77a8d` and `6ed4ba4`:
+later test-only changes, backend `6a7314d`, `df77a8d`, `6ed4ba4` and (fresh-clone
+repeat, 6 December) `4b46c45`:
 
 - GUI suite in `-batch` (45 files, 239 tests): 217 passed, 0 real-defect failures;
   the remaining tests need the original study datasets, which are not distributed,

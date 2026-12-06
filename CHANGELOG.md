@@ -19,11 +19,12 @@
 - Explore → Statistics shows the backend's field- and dish-aware contrasts
   (`AcquisitionAwareStatistics.csv`) above the legacy cells-as-observations panel.
 - Explore details label `_ns` columns and `ORR_RatioOfSums` with their units.
+- The Dataset button reads "Discover & Validate" (it showed a doubled ampersand).
 - Three tests that need the original study datasets now skip by assumption when the
   data are absent, as the other data-dependent tests do.
 - The gateway negotiates one optional backend function,
   `convertLifetimeImageToNanoseconds`; backends without it still connect.
-- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`6ed4ba4`).
+- Pinned backend: `Cyruskraad/Metabolic-FLIM` branch `claude/workflow-display-revision` (`4d7bea3`).
 
 ## 1.1.0-rc1 — 2026-09-12
 
