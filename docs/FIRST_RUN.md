@@ -33,6 +33,9 @@ launchFlimGui();
    Cell/QC/Provenance/Artifacts/Log drawers as needed. Use **Actions → Copy canonical
    table…** for an exact artifact plus manifest sidecar, or **Actions → Export
    single-cell table…** for the run's one-row-per-cell CSV with its data dictionary.
+   If recorded by the backend, the Cell drawer and exported table identify the mask
+   label and its path relative to the original run folder. The export does not copy
+   mask files. Older runs or unavailable associations show `Not recorded`.
 
 ## Visual orientation
 

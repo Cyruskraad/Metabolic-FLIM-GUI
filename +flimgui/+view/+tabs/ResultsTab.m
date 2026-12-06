@@ -311,7 +311,7 @@ classdef ResultsTab < handle
             theme = flimgui.view.AppTheme;
             panel = obj.detailSectionPanel(parent, 'Cell');
             layout = uigridlayout(panel, [5, 1]);
-            layout.RowHeight = {30, 100, 20, '1x', 1};
+            layout.RowHeight = {30, 140, 20, '1x', 1};
             layout.Padding = theme.Spacing.NonePadding;
             layout.RowSpacing = theme.Spacing.RowTight;
             navigation = uigridlayout(layout, [1, 3]);
@@ -332,6 +332,8 @@ classdef ResultsTab < handle
             obj.NextButton.Layout.Column = 3;
             obj.IdentityTable = uitable(layout, 'Data', {}, ...
                 'ColumnName', {'Field', 'Value'}, 'RowName', {}, ...
+                'Tooltip', ['Mask paths are relative to the original run folder. ' ...
+                    'Not recorded also covers older runs and missing references.'], ...
                 'Tag', 'ExploreIdentityTable');
             obj.IdentityTable.Layout.Row = 2;
             metricLabel = uilabel(layout, 'Text', 'Exact canonical metrics and units', ...

@@ -6,6 +6,8 @@ classdef ExploreDataAdapter < handle
 
     properties (Access = private)
         Session
+        MaskTraceRevision = -1
+        MaskTraceTable = table()
     end
 
     methods
@@ -76,7 +78,9 @@ classdef ExploreDataAdapter < handle
                 'Mode', obj.modeName();
                 'Selection', sprintf('%d of %d', objectIndex, objectCount)};
             if ~isempty(objectRow) && ismember('CellID', objectRow.Properties.VariableNames)
-                rows = [{'Cell ID', char(string(objectRow.CellID(1)))}; rows];
+                cellId = string(objectRow.CellID(1));
+                rows = [{'Cell ID', char(cellId)}; ...
+                    obj.maskTraceRows(sampleLabel, cellId); rows];
             else
                 rows = [{'Object', 'Sample-level canonical row'}; rows];
             end
@@ -123,12 +127,16 @@ classdef ExploreDataAdapter < handle
                 return;
             end
             qc = loaded.qcSummary;
-            globalIndex = obj.globalObjectIndex(sampleLabel, objectIndex);
-            if isfield(qc, 'flagVector') && globalIndex <= numel(qc.flagVector)
+            [globalIndex, expectedCount] = obj.globalObjectIndex(sampleLabel, objectIndex);
+            if isfield(qc, 'flagVector') && (islogical(qc.flagVector) || isnumeric(qc.flagVector)) && ...
+                    isvector(qc.flagVector) && numel(qc.flagVector) == expectedCount && ...
+                    ~isempty(globalIndex) && ismember(qc.flagVector(globalIndex), [0, 1])
                 if logical(qc.flagVector(globalIndex))
                     flagText = 'Flagged';
                 else
-                    flagText = 'Pass';
+                    % A false backend flag does not prove the cell was assessed:
+                    % either or both QC inputs can be absent or non-finite.
+                    flagText = 'Not flagged';
                 end
                 rows = {'Canonical QC flag', flagText};
             end
@@ -189,6 +197,73 @@ classdef ExploreDataAdapter < handle
     end
 
     methods (Access = private)
+        function rows = maskTraceRows(obj, sampleLabel, cellId)
+            % Only display the backend's recorded association, never derive
+            % a label from the cell ID or guess the mask file name.
+            rows = {'Mask label', 'Not recorded'; ...
+                'Mask path (run-relative)', 'Not recorded'};
+            traces = obj.maskTraceTable();
+            if isempty(traces)
+                return;
+            end
+            matches = find(traces.image_name == string(sampleLabel) & traces.cell_id == cellId);
+            if numel(matches) ~= 1
+                return;
+            end
+            label = traces.mask_label(matches);
+            if isfinite(label) && label > 0 && fix(label) == label
+                rows{1, 2} = label;
+            end
+            maskPath = traces.mask_path(matches);
+            if ~ismissing(maskPath) && strlength(maskPath) > 0
+                rows{2, 2} = char(maskPath);
+            end
+        end
+
+        function traces = maskTraceTable(obj)
+            % Read the completed, manifest-indexed CSV once per bound run.
+            % Older runs or rows with missing/ambiguous references stay unknown.
+            if obj.MaskTraceRevision == obj.Session.BoundRunRevision
+                traces = obj.MaskTraceTable;
+                return;
+            end
+            obj.MaskTraceRevision = obj.Session.BoundRunRevision;
+            obj.MaskTraceTable = table();
+            traces = obj.MaskTraceTable;
+            artifacts = obj.Session.completedArtifacts();
+            if isempty(artifacts) || ~isfield(artifacts, 'file')
+                return;
+            end
+            matches = find(strcmp({artifacts.file}, 'SingleCellTable.csv'));
+            if numel(matches) ~= 1
+                return;
+            end
+            source = obj.Session.artifactPath(artifacts(matches));
+            if isempty(source) || ~isfile(source)
+                return;
+            end
+            try
+                root = char(java.io.File(char(obj.Session.OutputRoot)).getCanonicalPath());
+                source = char(java.io.File(source).getCanonicalPath());
+                if ~startsWith(source, [root, filesep])
+                    return;
+                end
+                columns = {'cell_id', 'image_name', 'mask_label', 'mask_path'};
+                options = detectImportOptions(source, 'TextType', 'string', ...
+                    'VariableNamingRule', 'preserve');
+                if ~all(ismember(columns, options.VariableNames))
+                    return;
+                end
+                options.SelectedVariableNames = columns;
+                options = setvartype(options, {'cell_id', 'image_name', 'mask_path'}, 'string');
+                options = setvartype(options, 'mask_label', 'double');
+                obj.MaskTraceTable = readtable(source, options);
+                traces = obj.MaskTraceTable;
+            catch
+                % An unreadable optional trace must not stop result browsing.
+            end
+        end
+
         function objectTable = flattenLowResolutionSample(obj, sampleLabel)
             mainTable = obj.Session.MainTable;
             objectTable = table();
@@ -240,12 +315,29 @@ classdef ExploreDataAdapter < handle
             end
         end
 
-        function idx = globalObjectIndex(obj, sampleLabel, objectIndex)
+        function [idx, expectedCount] = globalObjectIndex(obj, sampleLabel, objectIndex)
+            % QC follows the backend table's canonical row order, which need
+            % not have all cells from the same high-resolution field adjacent.
+            idx = [];
+            expectedCount = 0;
+            if ~isnumeric(objectIndex) || ~isscalar(objectIndex) || ...
+                    ~isfinite(objectIndex) || objectIndex < 1 || fix(objectIndex) ~= objectIndex
+                return;
+            end
+            cells = obj.Session.CellNetworkTable;
+            if ~isempty(cells) && height(cells) > 0 && ...
+                    ismember('ImageLabel', cells.Properties.VariableNames)
+                expectedCount = height(cells);
+                indices = find(string(cells.ImageLabel) == string(sampleLabel));
+                if objectIndex <= numel(indices)
+                    idx = indices(objectIndex);
+                end
+                return;
+            end
             sampleTable = obj.samples();
+            expectedCount = sum(sampleTable.CellCount);
             match = find(sampleTable.SampleLabel == string(sampleLabel), 1, 'first');
-            if isempty(match)
-                idx = objectIndex;
-            else
+            if ~isempty(match) && objectIndex <= sampleTable.CellCount(match)
                 idx = sum(sampleTable.CellCount(1:(match - 1))) + objectIndex;
             end
         end

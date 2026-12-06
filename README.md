@@ -150,7 +150,11 @@ mandatory wizard.
    table…** copies the run's `SingleCellTable.csv` (one row per cell, for R, Python,
    spreadsheets or table-based single-cell FLIM tools) with its data dictionary and
    manifest; it is available for runs from backend `bda7076` or later. The GUI never
-   rebuilds display data into a new scientific export.
+   rebuilds display data into a new scientific export. When the backend recorded
+   `mask_label` and `mask_path`, the Cell drawer shows those values for the selected
+   cell. The path is relative to the original run folder; exporting the table does not
+   copy the mask. An unavailable or ambiguous reference is shown as `Not recorded`,
+   including for older runs without these columns.
 
 **Preview** and **Manual Segmentation** are intentionally read-only in this release.
 They show the input NAD(P)H and FAD lifetime maps and canonical saved overlays; manual scientific editing
@@ -284,9 +288,11 @@ as well as failures when interpreting a run.
   recomputed.
 - **Explore**, **Spatial Metabolism** and **Publication Figure** omit the per-channel
   intensity and photon-count columns listed in the run manifest's `reporting` record
-  unless that run set `stats.includeChannelIntensityEndpoints`; QC is shown as status
-  (pass/flagged, data available). Canonical tables and byte-exact exports keep every
-  column. Runs without the record display as before.
+  unless that run set `stats.includeChannelIntensityEndpoints`; QC displays the
+  backend's flag as `Flagged` or `Not flagged` and reports input availability. A
+  false flag does not establish that a cell was assessed. The canonical `.mat`
+  tables retain their columns; the single-cell CSV follows the backend reporting
+  policy. Runs without the reporting record display as before.
 
 ## Verification scope
 

@@ -133,6 +133,100 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
             testCase.verifyEqual(provenance{apiRow, 2}, '1.0.0');
         end
 
+        function testHighResQcUsesCanonicalCellTableRowOrder(testCase)
+            session = flimgui.model.RunSession();
+            groups = table();
+            result = testCase.baseResult('highres', groups);
+            result.cellNetworkTable = table(["A1"; "B1"; "A2"], ...
+                ["A"; "B"; "A"], 'VariableNames', {'CellID', 'ImageLabel'});
+            result.qcSummary = struct('flagVector', logical([0; 0; 1]));
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+
+            qcA = adapter.qcRows("A", 2);
+            qcB = adapter.qcRows("B", 1);
+
+            testCase.verifyEqual(qcA{1, 2}, 'Flagged');
+            testCase.verifyEqual(qcB{1, 2}, 'Not flagged');
+        end
+
+        function testQcDoesNotBorrowFlagsForUnknownOrInvalidSelections(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            result.qcSummary = struct('flagVector', logical([1; 0]));
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+
+            unknown = adapter.qcRows("Other", 1);
+            invalid = adapter.qcRows("Sample_A", 3);
+
+            testCase.verifyEqual(unknown{1, 2}, 'Not recorded');
+            testCase.verifyEqual(invalid{1, 2}, 'Not recorded');
+        end
+
+        function testQcDoesNotUseFlagVectorWithUnexpectedLength(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            result.qcSummary = struct('flagVector', true);
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+
+            qc = adapter.qcRows("Sample_A", 1);
+
+            testCase.verifyEqual(qc{1, 2}, 'Not recorded');
+        end
+
+        function testMaskTraceUsesMatchingBackendRow(testCase)
+            cells = table(["Sample_A_Cell2"; "Sample_A_Cell1"], ...
+                ["Sample_A"; "Sample_A"], [7; 2], ...
+                ["Sample_A/labels.tif"; "Sample_A/labels.tif"], ...
+                'VariableNames', {'cell_id', 'image_name', 'mask_label', 'mask_path'});
+            result = testCase.withSingleCellCsv(testCase.lowResResult(), cells);
+            session = flimgui.model.RunSession();
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Sample_A");
+
+            rows = adapter.identityRows("Sample_A", objects(2, :), 2, 2);
+
+            testCase.verifyEqual(rows{strcmp(rows(:, 1), 'Mask label'), 2}, 7);
+            testCase.verifyEqual(rows{strcmp(rows(:, 1), 'Mask path (run-relative)'), 2}, ...
+                'Sample_A/labels.tif');
+        end
+
+        function testMaskTraceIsNotInventedForOlderOrAmbiguousRows(testCase)
+            cells = table(["Sample_A_Cell1"; "Sample_A_Cell1"], ...
+                ["Sample_A"; "Sample_A"], [1; 9], ["a.tif"; "b.tif"], ...
+                'VariableNames', {'cell_id', 'image_name', 'mask_label', 'mask_path'});
+            result = testCase.withSingleCellCsv(testCase.lowResResult(), cells);
+            session = flimgui.model.RunSession();
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Sample_A");
+
+            ambiguous = adapter.identityRows("Sample_A", objects(1, :), 1, 2);
+            session.bindLoadedRun(testCase.lowResResult());
+            older = adapter.identityRows("Sample_A", objects(1, :), 1, 2);
+
+            testCase.verifyEqual(ambiguous{strcmp(ambiguous(:, 1), 'Mask label'), 2}, 'Not recorded');
+            testCase.verifyEqual(older{strcmp(older(:, 1), 'Mask path (run-relative)'), 2}, 'Not recorded');
+        end
+
+        function testMaskTraceLeavesMissingValuesUnrecorded(testCase)
+            cells = table("Sample_A_Cell1", "Sample_A", NaN, "", ...
+                'VariableNames', {'cell_id', 'image_name', 'mask_label', 'mask_path'});
+            result = testCase.withSingleCellCsv(testCase.lowResResult(), cells);
+            session = flimgui.model.RunSession();
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Sample_A");
+
+            rows = adapter.identityRows("Sample_A", objects(1, :), 1, 2);
+
+            testCase.verifyEqual(rows{strcmp(rows(:, 1), 'Mask label'), 2}, 'Not recorded');
+            testCase.verifyEqual(rows{strcmp(rows(:, 1), 'Mask path (run-relative)'), 2}, 'Not recorded');
+        end
+
         function testArtifactRowsPreserveManifestStatesAndReasons(testCase)
             session = flimgui.model.RunSession();
             result = testCase.lowResResult();
@@ -159,6 +253,19 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
     end
 
     methods (Access = private)
+        function result = withSingleCellCsv(testCase, result, cells)
+            folder = tempname;
+            mkdir(folder);
+            testCase.addTeardown(@() rmdir(folder, 's'));
+            writetable(cells, fullfile(folder, 'SingleCellTable.csv'));
+            artifact = result.manifest.artifacts(1);
+            artifact.id = 'singleCellTable';
+            artifact.file = 'SingleCellTable.csv';
+            artifact.state = 'completed';
+            result.manifest.artifacts(end + 1) = artifact;
+            result.outputRoot = folder;
+        end
+
         function result = lowResResult(testCase)
             mainTable = table( ...
                 {{'Sample_A_Cell1', 'Sample_A_Cell2'}}, ...
