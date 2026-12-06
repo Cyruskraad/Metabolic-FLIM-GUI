@@ -290,24 +290,35 @@ as well as failures when interpreting a run.
 
 ## Verification scope
 
-December 2026, MATLAB R2025b Update 4 on macOS (Apple M3 Max), GUI `3b60fef` and
-later test-only changes, backend `6a7314d`, `df77a8d`, `6ed4ba4` and (fresh-clone
-repeats, 6 December) `4b46c45` and `4d7bea3`:
+December 2026, MATLAB R2025b Update 4 on macOS (Apple M3 Max).
 
-- GUI suite in `-batch` (45 files, 239 tests): 217 passed, 0 real-defect failures;
-  the remaining tests need the original study datasets, which are not distributed,
-  and are skipped by assumption. Five files needed one retry after MATLAB's uifigure
-  renderer crashed under `-batch`; each passed in full on the retry.
+- GUI suite at `922c8be` with backend `bda7076` in `-batch` (45 files, 242 tests):
+  220 passed, 0 failed, 22 skipped by assumption because they need the original
+  study datasets, which are not distributed. Three files hung once when MATLAB's
+  uifigure renderer stalled under `-batch` and passed in full on the retry;
+  `testExploreWorkspace` does not finish inside one session for the same reason,
+  and its 13 tests passed one at a time.
 - Matched runs of the synthetic examples in the backend repository and of the real
   high-resolution example field, once with `runFlimAnalysis` in `-batch` and once
   through the visible Workbench (Prepare, Review, Run button, Explore, export, reopen)
-  with the same settings and separate output folders: every canonical MAT table,
+  with the same settings and separate output folders (GUI `3b60fef` and later
+  test-only changes; backend `6a7314d`, `df77a8d`, `6ed4ba4`, and in fresh-clone
+  repeats on 6 December `4b46c45` and `4d7bea3`): every canonical MAT table,
   label mask, settings record, reporting record and JSON sidecar identical with zero
   tolerance (`isequaln`), workbooks equal cell for cell, exports byte-identical with
-  their manifest sidecar, and reopened runs restored exactly. See the backend
-  repository and the manuscript's supplementary tables for the full record.
+  their manifest sidecar, and reopened runs restored exactly.
+- Single-cell export (GUI `922c8be`, backend `bda7076`): a matched run of the
+  shipped Synthetic_LargeFOV example (model-free, QC and dish expression on) was
+  identical in all 31 files, including `SingleCellTable.csv` and its dictionary, and
+  **Actions → Export single-cell table…** copied the table, the dictionary and the
+  manifest byte for byte (48 driver checks, 0 failed). See the backend repository and
+  the manuscript's supplementary tables for the full record.
 - Not exercised by gesture: the native save and folder dialogs (stubbed to fixed
   paths), and Manual Segmentation navigation (opened programmatically).
+- The Workbench finds its backend through the `FLIM_GUI` `pipelineRoot` preference
+  set by `setupFlimGui`. If that preference does not name a compatible backend, it
+  falls back to sibling folders, which can be an older copy; run `setupFlimGui` with
+  the backend you intend to use.
 
 The September 2026 release check of 1.1.0-rc1 (backend `a64cd37`, R2025b Update 5)
 is superseded by the above.
