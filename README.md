@@ -33,14 +33,13 @@ does not maintain a separate list of scientific dependencies.
 Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 
 ```sh
-git clone https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
+git clone --branch codex/traceable-workflow https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
-git -C Metabolic-FLIM fetch origin claude/workflow-display-revision
+git -C Metabolic-FLIM fetch origin codex/traceable-workflow
 git -C Metabolic-FLIM checkout --detach 811d264893c163d1df7c3c777ae8211bae864e55
 ```
 
-The pinned revision is local until it is made available on the remote; a fresh
-clone can check it out only after that happens.
+Both review branches are private. These instructions require access to both repositories.
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
 backend folder under `src`:
@@ -293,7 +292,7 @@ as well as failures when interpreting a run.
   intensity and photon-count columns listed in the run manifest's `reporting` record
   unless that run set `stats.includeChannelIntensityEndpoints`; QC displays the
   backend's flag as `Flagged` or `Not flagged` and reports input availability. A
-  false flag does not establish that a cell was assessed. The canonical `.mat`
+  false flag does not establish that all inputs were assessed for that cell. Availability describes the columns present in the run. The same limitation applies to qc_flagged in the exported CSV. The canonical `.mat`
   tables retain their columns; the single-cell CSV follows the backend reporting
   policy. Runs without the reporting record display as before.
 

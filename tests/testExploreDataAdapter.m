@@ -123,8 +123,8 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
             adapter = flimgui.model.ExploreDataAdapter(session);
             qc = adapter.qcRows("Sample_A", 2);
             testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Canonical QC flag'), 2}, 'Flagged');
-            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Fit-quality data'), 2}, 'Available');
-            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Photon-count data'), 2}, 'Unavailable');
+            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Fit columns (run)'), 2}, 'Available');
+            testCase.verifyEqual(qc{strcmp(qc(:, 1), 'Signal columns (run)'), 2}, 'Unavailable');
 
             provenance = adapter.provenanceRows();
             hashRow = strcmp(provenance(:, 1), 'Source fingerprint');
@@ -148,6 +148,8 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
 
             testCase.verifyEqual(qcA{1, 2}, 'Flagged');
             testCase.verifyEqual(qcB{1, 2}, 'Not flagged');
+            testCase.verifyEqual(qcB{2, 2}, 'Not established');
+            testCase.verifyFalse(any(strcmp(qcA(:,1), 'All inputs assessed?')));
         end
 
         function testQcDoesNotBorrowFlagsForUnknownOrInvalidSelections(testCase)
