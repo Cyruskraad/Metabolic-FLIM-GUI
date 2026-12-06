@@ -7,15 +7,22 @@ State on 6 December 2026.
 
 | | |
 |---|---|
-| Working branch | `claude/workflow-display-revision`, PR #1 into `main` (not merged) |
-| Last commits | `922c8be` adds the single-cell export; `62c9cdf` records the checks (documentation only); any later commit is documentation only |
-| Pinned backend | `Cyruskraad/Metabolic-FLIM` `claude/workflow-display-revision` at `bda7076` (see README) |
+| Working branch | Local `codex/traceable-workflow`, based on the unmerged GUI PR #1 |
+| Revision | See the local git log for the mask trace and QC presentation fixes |
+| Pinned backend | `Cyruskraad/Metabolic-FLIM` at `811d264893c163d1df7c3c777ae8211bae864e55` (see README) |
 | MATLAB | R2025b Update 4 (macOS, Apple M3 Max) |
 
 The Workbench does no science. It calls the backend through one gateway
 (`flimgui.controller.PipelineGateway`), shows the artifacts the backend
 saved and copies them byte for byte. Keep it that way: any new analysis
 belongs in the backend, with provenance and an equivalence test.
+
+The 6 December local revision displays a selected cell's backend-recorded
+mask label and run-relative path. Missing or ambiguous associations stay
+unrecorded. Explore maps QC flags to the canonical cell-table row and says
+`Not flagged` for a false flag, which alone does not establish assessment.
+The install pin is local until that backend commit is made available on the
+remote; the earlier `bda7076` evidence below remains historical.
 
 ## What PR #1 adds
 

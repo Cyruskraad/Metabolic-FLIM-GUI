@@ -36,8 +36,11 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin claude/workflow-display-revision
-git -C Metabolic-FLIM checkout --detach bda70764ab8f194b9122ea79ca572c9d04a2d464
+git -C Metabolic-FLIM checkout --detach 811d264893c163d1df7c3c777ae8211bae864e55
 ```
+
+The pinned revision is local until it is made available on the remote; a fresh
+clone can check it out only after that happens.
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
 backend folder under `src`:
@@ -95,7 +98,7 @@ contrast. The synthetic datasets in the backend's
 `src/SyntheticDataGenerator/examples/` run the same way without private data or
 trained weights.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/bda70764ab8f194b9122ea79ca572c9d04a2d464/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/811d264893c163d1df7c3c777ae8211bae864e55/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 

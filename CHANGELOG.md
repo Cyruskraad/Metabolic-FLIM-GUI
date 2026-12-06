@@ -1,5 +1,16 @@
 # Changelog
 
+## Local revision — 2026-12-06
+
+- Explore shows the selected cell's recorded mask label and run-relative path
+  from the backend's single-cell CSV, without guessing missing or ambiguous
+  associations. The path tooltip remains readable for long file names.
+- QC flags follow canonical cell-table row order even when fields are
+  interleaved. A false flag is shown as `Not flagged`, not as an assessment.
+- The install pin is backend `811d264893c163d1df7c3c777ae8211bae864e55`;
+  the local commit must be available on the remote before a fresh clone can
+  check it out.
+
 ## 1.1.0-rc2 — 2026-12-05
 
 - Preview and Manual Segmentation now show each sample's input NAD(P)H and FAD
