@@ -6,6 +6,9 @@
   segmentation method, adapter, version, fallback reason and model details.
   Missing and blank values remain `Not recorded`; full text is available in
   the table tooltip.
+- Spatial Metabolism reads the saved zone sizes, overlap, coverage and
+  support flags. It shows historical zonal redox derivatives only when
+  those original columns exist in the loaded run.
 - The install pin is backend `f963f80a10ce3402a28f7cb9573ca8c8235b14b9`.
 
 ## Local revision — 2026-12-06

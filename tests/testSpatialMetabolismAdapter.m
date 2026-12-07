@@ -75,6 +75,25 @@ classdef testSpatialMetabolismAdapter < matlab.unittest.TestCase
             end
         end
 
+        function testZonalSupportUsesSavedMeasurements(testCase)
+            original = table("Cell1", 1.03, 137, 110, 14, false, 'VariableNames', ...
+                {'CellID','NADH_Perinuclear_lifetime_ns','ZonalPerinuclearPixelCount', ...
+                'ZonalPeripheralPixelCount','ZonalOverlapPixelCount','ZonalHasNonOverlappingPairedSupport'});
+            shown = flimgui.model.SpatialMetabolismAdapter.filterTable(original, 'Zonal Metabolism');
+            testCase.verifyEqual(shown, original);
+        end
+
+        function testHistoricalZonalRatiosRemainAvailableOnlyByTheirSavedNames(testCase)
+            retired = {'RedoxRatio_Perinuclear','RedoxRatio_Peripheral', ...
+                'RedoxRatio_ZonalIndex_PeriNuc_to_Periph','RedoxRatio_Mito_Perinuclear', ...
+                'RedoxRatio_Mito_Peripheral','RedoxRatio_Mito_ZonalIndex'};
+            current = flimgui.model.SpatialMetabolismAdapter.zonalMetabolismColumns();
+            testCase.verifyEmpty(intersect(current, retired));
+            old = array2table(1:6, 'VariableNames', retired);
+            shown = flimgui.model.SpatialMetabolismAdapter.filterTable(old, 'Zonal Metabolism');
+            testCase.verifyEqual(shown, old);
+        end
+
         function testAvailableColumnsForDegradesGracefullyOnMissingColumns(testCase)
             tbl = table({'Cell1'; 'Cell2'}, {'Sample1'; 'Sample1'}, [1; 2], ...
                 'VariableNames', {'CellID', 'ImageLabel', 'MitoNetworkLength_um'});

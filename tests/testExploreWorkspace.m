@@ -444,6 +444,7 @@ classdef testExploreWorkspace < matlab.uitest.TestCase
             testCase.settleUi();
             testCase.verifyEqual(char(samplesDrawer.Visible), 'off');
             testCase.verifyEqual(char(detailsDrawer.Visible), 'off');
+            testCase.waitForToolbarLayout(fig, parent);
             testCase.verifyToolbarFitsFigure(fig, parent);
 
             testCase.press(samplesToggle);
@@ -623,6 +624,35 @@ classdef testExploreWorkspace < matlab.uitest.TestCase
             % before asserting pixel bounds, without adding production polling.
             pause(0.35);
             drawnow;
+        end
+
+        function waitForToolbarLayout(~, fig, parent)
+            % The web-backed child bounds can lag the figure's resize event.
+            % Wait only for the original bounds condition, then let the
+            % unchanged assertions below report any persistent overflow.
+            tags = {'ExploreSamplesToggle', 'ExploreDetailsToggle', ...
+                'ExploreArtifactSelector', 'ExploreCompareArtifacts'};
+            started = tic;
+            while toc(started) < 5
+                drawnow;
+                fits = true;
+                for idx = 1:numel(tags)
+                    control = findobj(parent, 'Tag', tags{idx});
+                    if numel(control) ~= 1
+                        fits = false;
+                        break;
+                    end
+                    bounds = getpixelposition(control, true);
+                    fits = fits && all(isfinite(bounds)) && ...
+                        bounds(1) >= 0 && bounds(2) >= 0 && ...
+                        bounds(1) + bounds(3) <= fig.Position(3) && ...
+                        bounds(2) + bounds(4) <= fig.Position(4);
+                end
+                if fits
+                    return;
+                end
+                pause(0.05);
+            end
         end
 
         function verifyToolbarFitsFigure(testCase, fig, parent)

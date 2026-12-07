@@ -337,6 +337,15 @@ December 2026, MATLAB R2025b Update 4 on macOS (Apple M3 Max).
 The September 2026 release check of 1.1.0-rc1 (backend `a64cd37`, R2025b Update 5)
 is superseded by the above.
 
+### Reviewing zone support
+
+For a high-resolution run, select Spatial Metabolism → Zonal Metabolism.
+The table includes the backend's perinuclear and peripheral pixel counts,
+their overlap, cytoplasmic coverage and support flags when available.
+Inspect these alongside the saved lifetimes. A pixel can belong to both
+bands. Older files can include bounded zonal redox derivatives. They keep
+their original names and values and are never mapped to the current ORR.
+
 ## Troubleshooting
 
 - **Pipeline not found:** call `setupFlimGui('/absolute/path/to/FLIM_Pipeline')`.
