@@ -1,5 +1,13 @@
 # Changelog
 
+## Local revision — 2026-12-07
+
+- Explore's Provenance drawer shows the selected sample or cell's saved
+  segmentation method, adapter, version, fallback reason and model details.
+  Missing and blank values remain `Not recorded`; full text is available in
+  the table tooltip.
+- The install pin is backend `f963f80a10ce3402a28f7cb9573ca8c8235b14b9`.
+
 ## Local revision — 2026-12-06
 
 - Explore shows the selected cell's recorded mask label and run-relative path
@@ -7,9 +15,7 @@
   associations. The path tooltip remains readable for long file names.
 - QC flags follow canonical cell-table row order even when fields are
   interleaved. A false flag is shown as `Not flagged`, not as an assessment.
-- The install pin is backend `811d264893c163d1df7c3c777ae8211bae864e55`;
-  the local commit must be available on the remote before a fresh clone can
-  check it out.
+- The install pin was backend `811d264893c163d1df7c3c777ae8211bae864e55`.
 
 ## 1.1.0-rc2 — 2026-12-05
 

@@ -1,15 +1,15 @@
 # Handoff: FLIM Analysis Workbench (GUI)
 
 Repository `Cyruskraad/Metabolic-FLIM-GUI`, private. Version 1.1.0-rc2.
-State on 6 December 2026.
+State on 7 December 2026.
 
 ## Where things stand
 
 | | |
 |---|---|
 | Working branch | Local `codex/traceable-workflow`, based on the unmerged GUI PR #1 |
-| Revision | See the local git log for the mask trace and QC presentation fixes |
-| Pinned backend | `Cyruskraad/Metabolic-FLIM` at `811d264893c163d1df7c3c777ae8211bae864e55` (see README) |
+| Revision | See the local git log for the segmentation provenance, mask trace and QC presentation fixes |
+| Pinned backend | `Cyruskraad/Metabolic-FLIM` at `f963f80a10ce3402a28f7cb9573ca8c8235b14b9` (see README) |
 | MATLAB | R2025b Update 4 (macOS, Apple M3 Max) |
 
 The Workbench does no science. It calls the backend through one gateway
@@ -21,8 +21,12 @@ The 6 December local revision displays a selected cell's backend-recorded
 mask label and run-relative path. Missing or ambiguous associations stay
 unrecorded. Explore maps QC flags to the canonical cell-table row and says
 `Not flagged` for a false flag, which alone does not establish assessment.
-The install pin is local until that backend commit is made available on the
-remote; the earlier `bda7076` evidence below remains historical.
+The earlier `bda7076` evidence below remains historical.
+
+On 7 December the Explore provenance drawer was extended to display the
+selected canonical sample's low-resolution segmentation details or selected
+cell's high-resolution details. Blank and absent values remain `Not recorded`;
+the GUI does not infer them from configuration or aggregate manifest summaries.
 
 ## What PR #1 adds
 

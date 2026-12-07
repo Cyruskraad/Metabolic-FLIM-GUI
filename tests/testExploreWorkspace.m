@@ -326,6 +326,37 @@ classdef testExploreWorkspace < matlab.uitest.TestCase
             testCase.verifyEqual(string(provenance.Data{schema, 2}), "3");
         end
 
+        function testProvenanceTracksSelectedCanonicalCell(testCase)
+            % Losing the selected-cell binding or updating only on sample
+            % changes would show the wrong segmentation source to the user.
+            session = flimgui.model.RunSession();
+            exportService = flimgui.controller.CanonicalExportService(session);
+            fig = uifigure('Visible', 'off', 'Position', [50 50 1280 840]);
+            testCase.addTeardown(@() testExploreWorkspace.deleteIfValid(fig));
+            parent = uipanel(fig, 'BorderType', 'none', 'Units', 'normalized', ...
+                'Position', [0 0 1 1]);
+            controller = flimgui.view.tabs.ResultsTab(parent, session, exportService);
+            controller.activatePresentation();
+            result = testCase.highResResult();
+            result.cellNetworkTable.SegmentationMethodUsed = ["classical"; "custom"];
+            result.cellNetworkTable.SegmentationAdapterName = ["builtin-highres-classical"; "lab-adapter"];
+            result.cellNetworkTable.SegmentationAdapterVersion = ["1.0.0"; "2.5"];
+            session.bindLoadedRun(result);
+            drawnow;
+            provenance = findobj(parent, 'Tag', 'ExploreProvenanceTable');
+            versionRow = strcmp(provenance.Data(:, 1), 'Adapter version');
+            testCase.verifyTrue(any(versionRow), 'Saved segmentation version must be displayed.');
+            if ~any(versionRow), return; end
+            testCase.verifyEqual(provenance.Data{versionRow, 2}, '1.0.0');
+            testCase.verifySubstring(provenance.Tooltip, 'builtin-highres-classical');
+
+            next = findobj(parent, 'Tag', 'ExploreNextObject');
+            next.ButtonPushedFcn(next, []);
+            drawnow;
+            testCase.verifyEqual(provenance.Data{versionRow, 2}, '2.5');
+            testCase.verifySubstring(provenance.Tooltip, 'lab-adapter');
+        end
+
         function testDetailsAreRequestedThroughSeparateSections(testCase)
             % Break caught: permanently rendered inspector/dock content hides
             % the image and conflates distinct canonical details.

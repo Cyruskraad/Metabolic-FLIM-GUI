@@ -694,7 +694,7 @@ classdef ResultsTab < handle
             end
             obj.MetricTable.Data = obj.Adapter.metricRows(row);
             obj.QcTable.Data = obj.Adapter.qcRows(obj.SelectedSample, obj.ObjectIndex);
-            obj.ProvenanceTable.Data = obj.Adapter.provenanceRows();
+            obj.updateProvenanceRows(row);
         end
 
         function clearSelectionViews(obj)
@@ -706,14 +706,24 @@ classdef ResultsTab < handle
             obj.MetricTable.Data = {};
             obj.QcTable.Data = {};
             obj.ProvenanceTable.Data = {};
+            obj.ProvenanceTable.Tooltip = '';
         end
 
         function refreshDetailsRows(obj)
             obj.ArtifactTable.Data = obj.Adapter.artifactRows();
             obj.refreshLogRows();
             if isempty(obj.SelectedObjects) || obj.ObjectIndex < 1
-                obj.ProvenanceTable.Data = obj.Adapter.provenanceRows();
+                obj.updateProvenanceRows(table());
             end
+        end
+
+        function updateProvenanceRows(obj, objectRow)
+            rows = obj.Adapter.provenanceRows(obj.SelectedSample, objectRow);
+            obj.ProvenanceTable.Data = rows;
+            % Bounded columns cannot show long adapter details or model hashes
+            % in full. Segmentation rows are text even for an empty run.
+            lines = string(rows(1:6, 1)) + ": " + string(rows(1:6, 2));
+            obj.ProvenanceTable.Tooltip = char(strjoin(lines, newline));
         end
 
         function refreshLogRows(obj)

@@ -36,7 +36,7 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone --branch codex/traceable-workflow https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin codex/traceable-workflow
-git -C Metabolic-FLIM checkout --detach 811d264893c163d1df7c3c777ae8211bae864e55
+git -C Metabolic-FLIM checkout --detach f963f80a10ce3402a28f7cb9573ca8c8235b14b9
 ```
 
 Both review branches are private. These instructions require access to both repositories.
@@ -97,7 +97,7 @@ contrast. The synthetic datasets in the backend's
 `src/SyntheticDataGenerator/examples/` run the same way without private data or
 trained weights.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/811d264893c163d1df7c3c777ae8211bae864e55/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/f963f80a10ce3402a28f7cb9573ca8c8235b14b9/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 
@@ -157,6 +157,12 @@ mandatory wizard.
    cell. The path is relative to the original run folder; exporting the table does not
    copy the mask. An unavailable or ambiguous reference is shown as `Not recorded`,
    including for older runs without these columns.
+   The **Provenance** drawer shows the segmentation method, adapter, version, fallback
+   reason, and model details recorded for the selected sample or cell; hover over the
+   table for complete long values. An empty or absent value is `Not recorded`, which
+   does not establish that a fallback did or did not occur. Inspect saved masks and
+   overlays, especially crowded boundaries and low-signal cells in Large_FOV data.
+   Performance on simulated fields does not establish real-cell accuracy.
 
 **Preview** and **Manual Segmentation** are intentionally read-only in this release.
 They show the input NAD(P)H and FAD lifetime maps and canonical saved overlays; manual scientific editing

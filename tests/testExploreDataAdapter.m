@@ -133,6 +133,72 @@ classdef testExploreDataAdapter < matlab.unittest.TestCase
             testCase.verifyEqual(provenance{apiRow, 2}, '1.0.0');
         end
 
+        function testLowResSegmentationComesFromSelectedSample(testCase)
+            % Regression: segmentation provenance is scalar per low-res
+            % sample and may differ from the configuration and other samples.
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            otherSample = result.mainTable;
+            otherSample.Properties.RowNames = {'Sample_B'};
+            main = [result.mainTable; otherSample];
+            main.SegmentationMethodUsed = {'classical'; 'ai'};
+            main.SegmentationFallbackReason = {'model unavailable'; ''};
+            main.SegmentationAdapterName = {'builtin-lowres-classical'; 'builtin-lowres-cellpose'};
+            main.SegmentationAdapterVersion = {'1.1.0'; '1.0.0'};
+            main.SegmentationModelId = {''; 'cellpose:cyto'};
+            main.SegmentationModelSHA256 = {''; 'abc123'};
+            result.mainTable = main;
+            result.config.lowRes = struct('segmentationMethod', 'ai');
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+
+            first = adapter.provenanceRows("Sample_A", table());
+            second = adapter.provenanceRows("Sample_B", table());
+            testCase.verifyEqual(first{strcmp(first(:, 1), 'Seg. method'), 2}, 'classical');
+            testCase.verifyEqual(first{strcmp(first(:, 1), 'Seg. adapter'), 2}, 'builtin-lowres-classical');
+            testCase.verifyEqual(first{strcmp(first(:, 1), 'Adapter version'), 2}, '1.1.0');
+            testCase.verifyEqual(first{strcmp(first(:, 1), 'Fallback reason'), 2}, 'model unavailable');
+            testCase.verifyEqual(second{strcmp(second(:, 1), 'Seg. method'), 2}, 'ai');
+            testCase.verifyEqual(second{strcmp(second(:, 1), 'Model ID'), 2}, 'cellpose:cyto');
+            testCase.verifyEqual(second{strcmp(second(:, 1), 'Model SHA-256'), 2}, 'abc123');
+        end
+
+        function testHighResSegmentationUsesSelectedCanonicalCell(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.baseResult('highres', table());
+            result.cellNetworkTable = table(["Cell_1"; "Cell_2"], ["Image_A"; "Image_A"], ...
+                ["classical"; "custom"], ["builtin-highres-classical"; "lab-adapter"], ...
+                ["1.0.0"; "2.5"], ["fallback"; ""], ...
+                'VariableNames', {'CellID', 'ImageLabel', 'SegmentationMethodUsed', ...
+                'SegmentationAdapterName', 'SegmentationAdapterVersion', 'SegmentationFallbackReason'});
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+            objects = adapter.objectsForSample("Image_A");
+
+            first = adapter.provenanceRows("Image_A", objects(1, :));
+            second = adapter.provenanceRows("Image_A", objects(2, :));
+            wrongSample = adapter.provenanceRows("Image_B", objects(2, :));
+            testCase.verifyEqual(first{strcmp(first(:, 1), 'Seg. method'), 2}, 'classical');
+            testCase.verifyEqual(first{strcmp(first(:, 1), 'Fallback reason'), 2}, 'fallback');
+            testCase.verifyEqual(second{strcmp(second(:, 1), 'Seg. adapter'), 2}, 'lab-adapter');
+            testCase.verifyEqual(second{strcmp(second(:, 1), 'Adapter version'), 2}, '2.5');
+            testCase.verifyEqual(wrongSample{strcmp(wrongSample(:, 1), 'Seg. method'), 2}, 'Not recorded');
+        end
+
+        function testLegacyMissingSegmentationIsNotInferredFromConfig(testCase)
+            session = flimgui.model.RunSession();
+            result = testCase.lowResResult();
+            result.config.lowRes = struct('segmentationMethod', 'classical');
+            session.bindLoadedRun(result);
+            adapter = flimgui.model.ExploreDataAdapter(session);
+
+            selected = adapter.provenanceRows("Sample_A", table());
+            unselected = adapter.provenanceRows();
+            testCase.verifyEqual(selected{strcmp(selected(:, 1), 'Seg. method'), 2}, 'Not recorded');
+            testCase.verifyEqual(selected{strcmp(selected(:, 1), 'Adapter version'), 2}, 'Not recorded');
+            testCase.verifyEqual(unselected{strcmp(unselected(:, 1), 'Seg. method'), 2}, 'Not recorded');
+        end
+
         function testHighResQcUsesCanonicalCellTableRowOrder(testCase)
             session = flimgui.model.RunSession();
             groups = table();

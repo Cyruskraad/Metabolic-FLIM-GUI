@@ -153,17 +153,19 @@ classdef ExploreDataAdapter < handle
                 flimgui.model.TableAdapter.formatValue(obj.fieldOr(qc, 'nCellsFlaggedFail', NaN))};
         end
 
-        function rows = provenanceRows(obj)
+        function rows = provenanceRows(obj, sampleLabel, objectRow)
+            if nargin < 2, sampleLabel = ""; end
+            if nargin < 3, objectRow = table(); end
             provenance = obj.Session.Provenance;
             manifest = obj.Session.Manifest;
-            rows = {
+            rows = [obj.segmentationProvenanceRows(sampleLabel, objectRow); {
                 'Run status', char(obj.Session.RunStatus);
                 'Backend API', char(string(obj.fieldOr(provenance, 'apiVersion', 'Not recorded')));
                 'Source fingerprint', char(string(obj.fieldOr(provenance, 'sourceTreeSHA256', 'Not recorded')));
                 'Source files', flimgui.model.TableAdapter.formatValue( ...
                     obj.fieldOr(provenance, 'sourceFileCount', NaN));
                 'Manifest schema', flimgui.model.TableAdapter.formatValue( ...
-                    obj.fieldOr(manifest, 'schemaVersion', NaN))};
+                    obj.fieldOr(manifest, 'schemaVersion', NaN))}];
             if isfield(manifest, 'environment') && isstruct(manifest.environment)
                 rows(end + 1, :) = {'MATLAB release', char(string( ...
                     obj.fieldOr(manifest.environment, 'matlabRelease', 'Not recorded')))};
@@ -200,6 +202,53 @@ classdef ExploreDataAdapter < handle
     end
 
     methods (Access = private)
+        function rows = segmentationProvenanceRows(obj, sampleLabel, objectRow)
+            % Read the selected canonical row, not the current draft config
+            % or the run-level summary, which can mix multiple samples.
+            names = {'SegmentationMethodUsed', 'SegmentationAdapterName', ...
+                'SegmentationAdapterVersion', 'SegmentationFallbackReason', ...
+                'SegmentationModelId', 'SegmentationModelSHA256'};
+            labels = {'Seg. method', 'Seg. adapter', 'Adapter version', ...
+                'Fallback reason', 'Model ID', 'Model SHA-256'};
+            rows = [labels(:), repmat({'Not recorded'}, numel(labels), 1)];
+            if ~(ischar(sampleLabel) || (isstring(sampleLabel) && isscalar(sampleLabel))) || ...
+                    ismissing(string(sampleLabel)) || strlength(string(sampleLabel)) == 0
+                return;
+            end
+            selected = table();
+            if strcmpi(obj.modeName(), 'lowres')
+                main = obj.Session.MainTable;
+                if istable(main) && ~isempty(main) && ~isempty(main.Properties.RowNames)
+                    match = find(string(main.Properties.RowNames) == string(sampleLabel));
+                    if numel(match) == 1
+                        selected = main(match, :);
+                    end
+                end
+            elseif strcmpi(obj.modeName(), 'highres') && istable(objectRow) && ...
+                    height(objectRow) == 1 && ismember('ImageLabel', objectRow.Properties.VariableNames)
+                imageLabel = string(obj.unwrap(objectRow.ImageLabel(1)));
+                if isscalar(imageLabel) && ~ismissing(imageLabel) && imageLabel == string(sampleLabel)
+                    selected = objectRow;
+                end
+            end
+            if height(selected) ~= 1
+                return;
+            end
+            for idx = 1:numel(names)
+                if ~ismember(names{idx}, selected.Properties.VariableNames)
+                    continue;
+                end
+                value = obj.unwrap(selected.(names{idx})(1, :));
+                if ischar(value) && isrow(value)
+                    value = string(value);
+                end
+                if isstring(value) && isscalar(value) && ~ismissing(value) && ...
+                        strlength(strtrim(value)) > 0
+                    rows{idx, 2} = char(value);
+                end
+            end
+        end
+
         function rows = maskTraceRows(obj, sampleLabel, cellId)
             % Only display the backend's recorded association, never derive
             % a label from the cell ID or guess the mask file name.
