@@ -5,8 +5,13 @@ classdef testReviewUnits < matlab.uitest.TestCase
             addpath(fileparts(fileparts(mfilename('fullpath'))));
             app = launchFlimGui();
             testCase.addTeardown(@() delete(app.Figure));
-            root = fullfile(fileparts(char(app.Gateway.PipelineRoot)), ...
-                'SyntheticDataGenerator','examples','Synthetic_LargeFOV','RawData');
+            examples = fullfile(fileparts(char(app.Gateway.PipelineRoot)), ...
+                'SyntheticDataGenerator', 'examples');
+            root = fullfile(examples, 'LowRes_FLIM', 'Sample_Datasets');
+            if ~isfolder(root)
+                % The pinned 1.0.0 backend ships the earlier fitted-map fixtures.
+                root = fullfile(examples, 'Synthetic_LargeFOV', 'RawData');
+            end
             testCase.assumeTrue(isfolder(root),'Paired example unavailable.');
             c = app.Session.Config;
             testCase.assumeTrue(isfield(c.stats,'acquisitionAware'),'Legacy API.');

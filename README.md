@@ -69,7 +69,22 @@ For the extracted-source path and the exact GUI-only package boundary, see
 
 ## Run the synthetic examples
 
-Start with the low-resolution example in the pinned backend checkout:
+The [current backend generator](https://github.com/Cyruskraad/Metabolic-FLIM/tree/main/src/SyntheticDataGenerator)
+ships 16 paired synthetic fields with a mean target of 800 photons per pixel in each
+channel. You can open these with the pinned Workbench. Select the folder containing
+both `NADH` and `FAD`. For a freshly generated dataset, use its output directory in
+place of `src/SyntheticDataGenerator/examples`.
+
+| Scale | Dataset root in the current backend |
+| --- | --- |
+| Large field | `src/SyntheticDataGenerator/examples/LowRes_FLIM/Sample_Datasets` |
+| High resolution | `src/SyntheticDataGenerator/examples/HighRes_FLIM/Sample_Datasets/P6_50P_00h` |
+
+The Workbench loads fitted TIFFs. The optional simulated decay cubes stay in
+`Reference`. The installation above pins the earlier release for reproducibility.
+Use the same steps below with the appropriate dataset root for your checkout.
+
+### Pinned release examples
 
 1. In **Prepare → Dataset**, enter
    `src/SyntheticDataGenerator/examples/Synthetic_LargeFOV/RawData` (as an absolute
@@ -92,7 +107,7 @@ whole-cell masks only); for the U-Net instead, set its folder
 (`segmentationDependencyDir`) in **Advanced settings** or **Capabilities**. Press
 **Apply settings**, then **Discover & Validate** in **Dataset**, and continue as
 above.
-See the [backend example guide](https://github.com/Cyruskraad/Metabolic-FLIM/blob/ce38f006f2e57e676a737671ba93d932c14eeeb8/src/FLIM_Pipeline/README.md#synthetic-example-datasets) for the two simulations.
+See the [backend example guide](https://github.com/Cyruskraad/Metabolic-FLIM/blob/ce38f006f2e57e676a737671ba93d932c14eeeb8/src/FLIM_Pipeline/README.md#synthetic-example-datasets) for the two pinned simulations.
 
 ## Expected data layout
 
