@@ -22,7 +22,7 @@ classdef testSetupFlimGui < matlab.unittest.TestCase
 
             report = setupFlimGui(pipelineRoot);
 
-            testCase.verifyEqual(report.guiVersion, '1.1.0-rc2');
+            testCase.verifyEqual(report.guiVersion, '1.1.0');
             testCase.verifyEqual(report.backendApiMajor, 1);
             testCase.verifyEqual(char(java.io.File(getpref('FLIM_GUI', 'pipelineRoot')).getCanonicalPath()), ...
                 char(java.io.File(pipelineRoot).getCanonicalPath()));

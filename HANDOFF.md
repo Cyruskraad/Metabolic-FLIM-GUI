@@ -1,6 +1,6 @@
 # Handoff: FLIM Analysis Workbench (GUI)
 
-Repository `Cyruskraad/Metabolic-FLIM-GUI`, private. Version 1.1.0-rc2.
+Repository `Cyruskraad/Metabolic-FLIM-GUI`, private. Version 1.1.0.
 State on 7 December 2026; on 8 December only the backend pin and documentation changed (branch `submission/20261208`).
 
 ## Where things stand
@@ -9,7 +9,7 @@ State on 7 December 2026; on 8 December only the backend pin and documentation c
 |---|---|
 | Working branch | Local `submission/20261208` (from `codex/traceable-workflow`, based on the unmerged GUI PR #1) |
 | Revision | See the local git log for the segmentation provenance, mask trace and QC presentation fixes |
-| Pinned backend | `Cyruskraad/Metabolic-FLIM` at `d86f734bea40b677864a38068c7d7a965be7757b` (see README) |
+| Pinned backend | `Cyruskraad/Metabolic-FLIM` at `ce38f006f2e57e676a737671ba93d932c14eeeb8` (see README) |
 | MATLAB | R2025b Update 4 (macOS, Apple M3 Max) |
 
 The Workbench does no science. It calls the backend through one gateway

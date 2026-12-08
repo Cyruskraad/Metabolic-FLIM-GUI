@@ -2,7 +2,7 @@
 
 ## Compatibility
 
-- GUI version: 1.1.0-rc2
+- GUI version: 1.1.0
 - Required backend API major: 1
 - Current backend API: 1.0.0
 - Current manifest schema: 3

@@ -1,6 +1,6 @@
 # FLIM Analysis Workbench
 
-Version 1.1.0-rc2 is a MATLAB `uifigure` application for the Metabolic FLIM
+Version 1.1.0 is a MATLAB `uifigure` application for the Metabolic FLIM
 Pipeline. The GUI is an interface to a separate, versioned `FLIM_Pipeline`
 installation; it is not a second analysis pipeline.
 
@@ -14,8 +14,8 @@ loaded from canonical run artifacts rather than recalculated by views.
 
 - MATLAB R2025b with Desktop is the target. The previous GUI candidate was exercised
   on R2025b. See [verification scope](#verification-scope) for this checkout.
-- The pinned private Metabolic FLIM CLI revision below (API 1.0.0, manifest schema 3).
-  GitHub access to both private repositories is required.
+- The pinned Metabolic FLIM CLI revision below (version 1.0.0, API 1.0.0, manifest schema 3).
+  Until the repositories are public, GitHub access to both is required.
 - Image Processing Toolbox and Statistics and Machine Learning Toolbox.
 - Deep Learning Toolbox when AI segmentation is selected.
 - Wavelet Toolbox for configurations that request wavelet-based rendering.
@@ -36,10 +36,10 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone --branch submission/20261208 https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin submission/20261208
-git -C Metabolic-FLIM checkout --detach d86f734bea40b677864a38068c7d7a965be7757b
+git -C Metabolic-FLIM checkout --detach ce38f006f2e57e676a737671ba93d932c14eeeb8
 ```
 
-Both repositories are private, and the `submission/20261208` branches exist only locally until the authors publish them. These instructions require access to both repositories.
+Both repositories are private until the authors publish them; until then these instructions require access to both. The backend tag `v1.0.0` marks the pinned backend commit, and the Workbench tag `v1.1.0` marks this release.
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
 backend folder under `src`:
@@ -67,12 +67,12 @@ For the extracted-source path and the exact GUI-only package boundary, see
 [`docs/SOURCE_PACKAGE.md`](docs/SOURCE_PACKAGE.md). A short guided walkthrough is in
 [`docs/FIRST_RUN.md`](docs/FIRST_RUN.md).
 
-## Run the two-field example
+## Run the synthetic examples
 
 Start with the low-resolution example in the pinned backend checkout:
 
 1. In **Prepare → Dataset**, enter
-   `src/FLIM_Pipeline/examples/private_figure_example_dataset/lowres` (as an absolute
+   `src/SyntheticDataGenerator/examples/Synthetic_LargeFOV/RawData` (as an absolute
    path inside the backend repository) and press **Discover & Validate**. Do this
    before editing settings: a typed path is registered only by this button.
 2. In **Essential settings**, set **Large_FOV segmentation** to **classical** for an
@@ -83,7 +83,7 @@ Start with the low-resolution example in the pinned backend checkout:
    artifacts and keep the generated `RunManifest.json`.
 
 To exercise the high-resolution branch, start a separate run with
-`src/FLIM_Pipeline/examples/private_figure_example_dataset/highres_50P_18h` and its
+`src/SyntheticDataGenerator/examples/Synthetic_HighRes/RawData` and its
 own output folder. The default high-resolution route needs the U-Net dependency, so
 validating this dataset with default settings stops with a message asking for it.
 First set, in **Essential settings**, the dataset root, the output folder and
@@ -92,12 +92,7 @@ whole-cell masks only); for the U-Net instead, set its folder
 (`segmentationDependencyDir`) in **Advanced settings** or **Capabilities**. Press
 **Apply settings**, then **Discover & Validate** in **Dataset**, and continue as
 above.
-The example has one acquisition in each branch and cannot estimate a treatment
-contrast. The synthetic datasets in the backend's
-`src/SyntheticDataGenerator/examples/` run the same way without private data or
-trained weights.
-
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/d86f734bea40b677864a38068c7d7a965be7757b/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example guide](https://github.com/Cyruskraad/Metabolic-FLIM/blob/ce38f006f2e57e676a737671ba93d932c14eeeb8/src/FLIM_Pipeline/README.md#synthetic-example-datasets) for the two simulations.
 
 ## Expected data layout
 
@@ -273,7 +268,7 @@ require the original study fixtures and a separately supplied U-Net. The GUI
 repository contains the tests and omits those inputs. Review incomplete tests
 as well as failures when interpreting a run.
 
-## What the views show (1.1.0-rc2)
+## What the views show (1.1.0)
 
 - **Preview** and **Manual Segmentation** show the selected sample's input NAD(P)H
   and FAD amplitude-weighted lifetime maps (`tau_Av_Amp`), unit-checked and converted
@@ -370,7 +365,7 @@ The GUI is MIT licensed; see `LICENSE`. Cite the versioned GUI and the separatel
 versioned CLI using `CITATION.cff`, plus the associated scientific publication when
 available.
 
-Limitations of version 1.1.0-rc2:
+Limitations of version 1.1.0:
 
 - Live segmentation preview and manual mask editing are disabled until the CLI exposes
   stable preview/edit APIs with provenance and equivalence tests.

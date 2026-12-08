@@ -33,7 +33,7 @@ classdef App < handle
         TabTitles = {'Overview', 'Review', 'Dataset', 'Config', 'Preview', 'Manual Segmentation', 'Batch Run', ...
             'Results', 'Statistics', 'Compare', 'Clustering', 'Spatial Metabolism', 'Phasor', ...
             'Publication Figure', 'Dependencies'}
-        Version = '1.1.0-rc2'
+        Version = '1.1.0'
     end
 
     methods

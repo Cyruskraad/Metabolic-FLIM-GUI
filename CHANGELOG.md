@@ -1,16 +1,18 @@
 # Changelog
 
-## Local revision, 2026-12-08
+## 1.1.0, 2026-12-08
 
-- The install pin is backend `d86f734bea40b677864a38068c7d7a965be7757b`
-  (branch `submission/20261208`). Its measurements equal those of `f963f80`.
-  The backend commits after it change documentation and the synthetic
-  verifier, and make the run manifest index every produced file when the
-  output folder is reached through a symbolic link. With earlier backends
-  such runs lacked the `SingleCellTable.csv` entry, so Explore showed the
-  mask label and path as `Not recorded` and the single-cell export was
+- Release of the Workbench described in the software article. The version
+  label changes from `1.1.0-rc2`; the Workbench code is otherwise that of
+  `48fa085`.
+- The install pin is backend `ce38f006f2e57e676a737671ba93d932c14eeeb8`
+  (branch `submission/20261208`, version 1.0.0). Its measurements equal those
+  of `f963f80`. The backend commits after it change documentation, licences
+  and the synthetic verifier, and make the run manifest index every produced
+  file when the output folder is reached through a symbolic link. With earlier
+  backends such runs lacked the `SingleCellTable.csv` entry, so Explore showed
+  the mask label and path as `Not recorded` and the single-cell export was
   unavailable.
-- No Workbench code changed in this revision.
 
 ## Local revision — 2026-12-07
 
