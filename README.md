@@ -33,13 +33,13 @@ does not maintain a separate list of scientific dependencies.
 Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 
 ```sh
-git clone --branch codex/traceable-workflow https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
+git clone --branch submission/20261208 https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
-git -C Metabolic-FLIM fetch origin codex/traceable-workflow
-git -C Metabolic-FLIM checkout --detach f963f80a10ce3402a28f7cb9573ca8c8235b14b9
+git -C Metabolic-FLIM fetch origin submission/20261208
+git -C Metabolic-FLIM checkout --detach d339bf26bb3c722aa553f0c35859ae48d957fe3c
 ```
 
-Both review branches are private. These instructions require access to both repositories.
+Both repositories are private, and the `submission/20261208` branches exist only locally until the authors publish them. These instructions require access to both repositories.
 
 In MATLAB, point `guiRoot` to the root of this clone and `pipelineRoot` to the
 backend folder under `src`:
@@ -97,7 +97,7 @@ contrast. The synthetic datasets in the backend's
 `src/SyntheticDataGenerator/examples/` run the same way without private data or
 trained weights.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/f963f80a10ce3402a28f7cb9573ca8c8235b14b9/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/d339bf26bb3c722aa553f0c35859ae48d957fe3c/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 

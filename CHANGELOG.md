@@ -1,5 +1,12 @@
 # Changelog
 
+## Local revision, 2026-12-08
+
+- The install pin is backend `d339bf26bb3c722aa553f0c35859ae48d957fe3c`
+  (branch `submission/20261208`). Its pipeline source equals `f963f80`; the
+  backend commits after it change documentation and the synthetic verifier.
+- No Workbench code changed in this revision.
+
 ## Local revision — 2026-12-07
 
 - Explore's Provenance drawer shows the selected sample or cell's saved
