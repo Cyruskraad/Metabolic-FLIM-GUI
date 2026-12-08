@@ -2,9 +2,14 @@
 
 ## Local revision, 2026-12-08
 
-- The install pin is backend `d339bf26bb3c722aa553f0c35859ae48d957fe3c`
-  (branch `submission/20261208`). Its pipeline source equals `f963f80`; the
-  backend commits after it change documentation and the synthetic verifier.
+- The install pin is backend `d86f734bea40b677864a38068c7d7a965be7757b`
+  (branch `submission/20261208`). Its measurements equal those of `f963f80`.
+  The backend commits after it change documentation and the synthetic
+  verifier, and make the run manifest index every produced file when the
+  output folder is reached through a symbolic link. With earlier backends
+  such runs lacked the `SingleCellTable.csv` entry, so Explore showed the
+  mask label and path as `Not recorded` and the single-cell export was
+  unavailable.
 - No Workbench code changed in this revision.
 
 ## Local revision — 2026-12-07

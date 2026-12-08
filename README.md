@@ -36,7 +36,7 @@ Clone the GUI and CLI as siblings, then check out the pinned backend revision.
 git clone --branch submission/20261208 https://github.com/Cyruskraad/Metabolic-FLIM-GUI.git
 git clone https://github.com/Cyruskraad/Metabolic-FLIM.git
 git -C Metabolic-FLIM fetch origin submission/20261208
-git -C Metabolic-FLIM checkout --detach d339bf26bb3c722aa553f0c35859ae48d957fe3c
+git -C Metabolic-FLIM checkout --detach d86f734bea40b677864a38068c7d7a965be7757b
 ```
 
 Both repositories are private, and the `submission/20261208` branches exist only locally until the authors publish them. These instructions require access to both repositories.
@@ -97,7 +97,7 @@ contrast. The synthetic datasets in the backend's
 `src/SyntheticDataGenerator/examples/` run the same way without private data or
 trained weights.
 
-See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/d339bf26bb3c722aa553f0c35859ae48d957fe3c/src/FLIM_Pipeline/README.md#selected-real-data-examples).
+See the [backend example and AI setup](https://github.com/Cyruskraad/Metabolic-FLIM/blob/d86f734bea40b677864a38068c7d7a965be7757b/src/FLIM_Pipeline/README.md#selected-real-data-examples).
 
 ## Expected data layout
 
